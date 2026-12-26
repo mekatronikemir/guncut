@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scripts/new-short.mjs — Yeni, tam bağımsız bir GünCut Otonom 3B Sinema Video projesi iskeleti oluşturur veya motorunu günceller.
-// Desteklenen tarzlar: --style cinema (varsayılan) | cop-adam | roblox | minecraft | tarih
+// Desteklenen tarzlar: --style cinema (varsayılan) | realistic_3d | cop-adam | roblox | minecraft | tarih
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,9 +25,9 @@ for (let i = 0; i < rawArgs.length; i++) {
   }
 }
 
-const VALID_STYLES = new Set(['cinema', 'cop-adam', 'roblox', 'minecraft', 'tarih']);
+const VALID_STYLES = new Set(['cinema', 'realistic_3d', 'cop-adam', 'roblox', 'minecraft', 'tarih']);
 if (!VALID_STYLES.has(style)) {
-  console.error(`Gecersiz tarz: "${style}". Desteklenen tarzlar: cinema, cop-adam, roblox, minecraft, tarih`);
+  console.error(`Gecersiz tarz: "${style}". Desteklenen tarzlar: cinema, realistic_3d, cop-adam, roblox, minecraft, tarih`);
   process.exit(1);
 }
 
@@ -35,7 +35,7 @@ const slug = positional[0];
 const duration = Number(positional[1]) || 60;
 
 if (!slug) {
-  console.error('Kullanim: node new-short.mjs <proje-adi> [sure-saniye] [--style cinema|cop-adam|roblox|minecraft|tarih]');
+  console.error('Kullanim: node new-short.mjs <proje-adi> [sure-saniye] [--style cinema|realistic_3d|cop-adam|roblox|minecraft|tarih]');
   process.exit(1);
 }
 
@@ -172,6 +172,7 @@ if (!fs.existsSync(captionsJs)) {
   fs.writeFileSync(captionsJs, `export const VOICE_DURATION = ${duration};\nexport const CAPTIONS = [];\n`, 'utf8');
 }
 
+const realistic = style === 'realistic_3d';
 const sceneJs = path.join(projectDir, 'scene.js');
 if (!fs.existsSync(sceneJs)) {
   fs.writeFileSync(
@@ -190,8 +191,7 @@ import { applyCameraTrack } from './lib/engine/camera.js';
 import { CAPTIONS } from './captions.js';
 
 setAssetBaseUrl('./assets');
-await preloadGunduzTextures('./assets/gunduz');
-await new Promise((r) => setTimeout(r, 40));
+${realistic ? '' : "await preloadGunduzTextures('./assets/gunduz');\nawait new Promise((r) => setTimeout(r, 40));"}
 
 const director = new CinemaDirector({
   root: document.getElementById('root'),
@@ -203,15 +203,16 @@ const director = new CinemaDirector({
 });
 
 const office = createCinemaEnvironment('gunduz_studio_clean', {
-  studioMonitor: { badge: 'GÜNDÜZ ●', title: '${slug.toUpperCase()}', subtitle: 'GÜNCUT MOTORU' },
+  style: '${style}',
+  studioMonitor: { badge: '${realistic ? 'DENİZ' : 'GÜNDÜZ'} ●', title: '${slug.toUpperCase()}', subtitle: 'GÜNCUT MOTORU' },
   renderer: director.renderer,
 });
 
 const gunduz = createCatalogObject({
   id: 'gunduz_main',
-  catalogId: 'char_gunduz',
+  catalogId: '${realistic ? 'char_deniz' : 'char_gunduz'}',
   kind: 'character',
-  position: [0, 0, -0.88],
+  position: [0, 0, ${realistic ? -1.19 : -0.88}],
   rotation: [0, 0, 0],
   scale: [1, 1, 1],
   params: { expression: 'default', speaking: true, gesture: 'explain' },
@@ -235,8 +236,8 @@ director.addShot({
     applyCameraTrack(
       cam,
       [
-        { t: 0, pos: [0.42, 1.56, 2.02], look: [0, 1.24, -0.78], fov: 44 },
-        { t: ${duration}, pos: [-0.36, 1.52, 1.88], look: [0, 1.24, -0.78], fov: 42, ease: 'inOutCubic' },
+        { t: 0, pos: [0.42, 1.56, ${realistic ? 0.78 : 2.02}], look: [0, 1.24, ${realistic ? -1.12 : -0.78}], fov: 44 },
+        { t: ${duration}, pos: [-0.36, 1.52, ${realistic ? 0.6 : 1.88}], look: [0, 1.24, ${realistic ? -1.12 : -0.78}], fov: 42, ease: 'inOutCubic' },
       ],
       t,
       { drift: 0.022, seed: 1 }

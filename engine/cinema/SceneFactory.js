@@ -15,6 +15,8 @@ import {
 } from './environments/cinematicSets.js';
 import { createWarmDeskLamp } from './environments/realisticProps.js';
 
+import { DenizRig } from '../deniz.js';
+import { buildRealisticSet } from './environments/realisticSets.js';
 import { GunduzRig, preloadGunduzTextures } from '../gunduz.js';
 import { StickmanRig } from '../stickman.js';
 import { applyLightingPreset, addOutline } from '../toon.js';
@@ -160,7 +162,10 @@ export function createCinemaEnvironment(envId = 'gunduz_studio_clean', opts = {}
     setMonitor = built.setMonitor || null;
   };
 
-  if (
+  const realisticSet = opts.style === 'realistic_3d' && buildRealisticSet(envId);
+  if (realisticSet) {
+    applyBuilt(realisticSet);
+  } else if (
     envId === 'gunduz_studio_clean' ||
     envId === 'gunduz_night_exec' ||
     envId === 'gunduz_daylight_creator'
@@ -309,6 +314,9 @@ export function createCinemaEnvironment(envId = 'gunduz_studio_clean', opts = {}
     applyBuilt(buildCinemaEmptyStage(backgroundColor || undefined));
   }
 
+  if (opts.style === 'realistic_3d' && envId === 'empty_stage') {
+    scene.traverse(o => { if (o.isGridHelper || o.type === 'GridHelper') o.visible = false; });
+  }
   scene.userData.hdriId = hdriId;
   scene.userData.environmentId = envId;
 
@@ -340,6 +348,11 @@ export function createCatalogObject(objSpec, { hideGizmos = true } = {}) {
   let built = null;
 
   switch (catalogId) {
+    case 'char_deniz': {
+      const rig = new DenizRig();
+      built = { root: rig.root, rig };
+      break;
+    }
     case 'char_gunduz': {
       const rig = new GunduzRig({
         expression: String(p.expression || 'default'),
@@ -556,7 +569,7 @@ export function updateManagedObjectAnimation(managed, localTime, environmentId =
   const p = data.params || {};
   const catalogId = data.catalogId || data.id;
 
-  if (catalogId === 'char_gunduz' && rig) {
+  if ((catalogId === 'char_gunduz' || catalogId === 'char_deniz') && rig) {
     let targetExpr = String(p.expression || 'default');
     if (p.lightbulb && targetExpr === 'default') targetExpr = 'idea';
     if (p.questionMark && targetExpr === 'default') targetExpr = 'thinking';

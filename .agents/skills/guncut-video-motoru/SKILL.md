@@ -22,11 +22,12 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 
 ---
 
-## Mevcut 5 Görsel Tarz (`--style`)
+## Mevcut 6 Görsel Tarz (`--style`)
 
 | Tarz (`--style`) | Görsel Dil | Motor & Altyazı |
 | :--- | :--- | :--- |
 | `cinema` *(varsayılan)* | AgX ton eşleme, 4 HDRI yansıma, 10 gerçek PBR doku, GTAO, Bokeh DOF, 6 sinema renk paketi, hacimsel ışık huzmeleri, 3B heykel Gündüz v4, 14 Sculta 3B model | `CinemaDirector` + `SceneFactory` + beyaz `76px` pop-in 1–2 kelime altyazı (`Y=%70.55`) |
+| `realistic_3d` | İnsan anlatıcı Deniz, doğal renkler ve 14 ortamın fiziksel malzemelerle kurulan sürümleri | Gündüz ile aynı üretim akışı. [Karakter, mekân ve lisans](references/gercekci-3d.md) |
 | `cop-adam` | Rick's Clips tarzı siyah mürekkep konturlu saf beyaz kafalı çöp adam (`StickmanRig`) + sinematik huzme/tozlu ofis/hangar/depo | `CinemaDirector` (veya `ShortDirector`) + `stickman.js`, `props.js`, `toon.js` |
 | `roblox` | Kontursuz parlak plastik blok karakter (`RobloxRig`), kafa üstü 3B sayaç/rozet, güneşli kasaba/oda | `roblox.js`, `roblox-props.js`, altın sarısı `#FFE81A` tek kelimelik pop-in altyazı |
 | `minecraft` | 16×16 `NearestFilter` keskin piksel voksel dünyası, `MinecraftRig`, `VillagerRig`, `IronGolemRig`, shader-mod altın güneş huzmesi | `minecraft.js`, `minecraft-props.js`, `minecraft-textures.js`, beyaz `80px` altyazı |

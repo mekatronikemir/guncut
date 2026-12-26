@@ -27,7 +27,7 @@ const pbrTextures = fs.existsSync(pbrDir)
 const catalog = {
   engine: 'guncut-video-motoru',
   version: '2.0.0',
-  styles: ['cinema', 'cop-adam', 'roblox', 'minecraft', 'tarih'],
+  styles: ['cinema', 'realistic_3d', 'cop-adam', 'roblox', 'minecraft', 'tarih'],
   transitions: ['cut', 'cut_punch', 'dissolve', 'whip_left', 'whip_right', 'whip_up', 'zoom_in', 'zoom_out', 'flash'],
   qualityTiers: Object.keys(QUALITY_TIER_PROFILES),
   cinemaLooks: CINEMA_LOOK_LIST.map((l) => ({ id: l.id, label: l.label, description: l.description })),

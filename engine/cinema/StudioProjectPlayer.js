@@ -28,6 +28,7 @@ export async function runStudioProject(project, opts = {}) {
   setAssetBaseUrl(assetBaseUrl);
 
   // 1. Gündüz ifade dokularını & 3B heykeli Frame 0 öncesi yükle
+  const style = project.style || 'cinema';
   const neededExpressions = new Set(['default']);
   for (const sc of project.scenes || []) {
     for (const o of sc.objects || []) {
@@ -36,8 +37,10 @@ export async function runStudioProject(project, opts = {}) {
       }
     }
   }
-  await preloadGunduzTextures(resolveAssetUrl('gunduz'), Array.from(neededExpressions));
-  await new Promise((r) => setTimeout(r, 40));
+  if (style !== 'realistic_3d') {
+    await preloadGunduzTextures(resolveAssetUrl('gunduz'), Array.from(neededExpressions));
+    await new Promise((r) => setTimeout(r, 40));
+  }
 
   // 2. Altyazıları proje.json veya dış captions.js'den al
   const resolvedCaptions =
@@ -52,8 +55,6 @@ export async function runStudioProject(project, opts = {}) {
 
   const width = Number(project.width || 1080);
   const height = Number(project.height || 1920);
-  const style = project.style || 'cinema';
-
   const director = new CinemaDirector({
     root,
     style,
@@ -73,6 +74,7 @@ export async function runStudioProject(project, opts = {}) {
     cursor = end;
 
     const env = createCinemaEnvironment(sc.environment || 'gunduz_studio_clean', {
+      style,
       studioMonitor: sc.studioMonitor || null,
       backgroundColor: sc.backgroundColor || null,
       renderer: director.renderer,
@@ -80,12 +82,22 @@ export async function runStudioProject(project, opts = {}) {
 
     const managedObjects = [];
     for (const objSpec of sc.objects || []) {
-      const m = createCatalogObject(objSpec, { hideGizmos: true });
+      const adapt = style === 'realistic_3d' && (objSpec.catalogId || objSpec.id) === 'char_gunduz';
+      const spec = adapt ? { ...objSpec, catalogId: 'char_deniz' } : objSpec;
+      const m = createCatalogObject(spec, { hideGizmos: true });
+      if ((spec.catalogId || spec.id) === 'char_deniz' && /^(gunduz_|cinema_podcast|cinematic_library)/.test(env.environmentId)
+          && (!spec.position || (adapt && spec.position[2] === -0.88))) {
+        m.root.position.z = -1.19;
+      }
       env.scene.add(m.root);
       managedObjects.push(m);
     }
 
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.08, 180);
+    if (style === 'realistic_3d') {
+      camera.position.set(0.26, 1.55, 1.45);
+      camera.lookAt(0, 1.31, -0.7);
+    }
     const kfs = Array.isArray(sc.cameraKeyframes) ? sc.cameraKeyframes : [];
     const drift = sc.cameraDrift ?? 0.022;
     const fadeMode = i === 0 ? 'cut' : (sc.transitionIn || 'cut');

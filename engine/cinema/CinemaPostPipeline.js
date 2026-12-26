@@ -258,6 +258,15 @@ const TransitionShader = {
     }
   `
 };
+// In fast mode GTAO is absent. Sampling a fixed depth texture can create
+// a WebGL feedback loop when that target is also the destination.
+class CinemaGradePass extends ShaderPass {
+  render(renderer, write, read, ...args) {
+    this.uniforms.tDepth.value = read.depthTexture;
+    super.render(renderer, write, read, ...args);
+  }
+}
+
 class CinemaPostPipeline {
   renderer;
   scene;
@@ -323,8 +332,7 @@ class CinemaPostPipeline {
       0.92
     );
     this.composer.addPass(this.bloomPass);
-    this.gradePass = new ShaderPass(CinemaGradeShader);
-    this.gradePass.uniforms.tDepth.value = this.depthTexture;
+    this.gradePass = new CinemaGradePass(CinemaGradeShader);
     this.gradePass.uniforms.uResolution.value.set(this.width, this.height);
     this.composer.addPass(this.gradePass);
     this.outputPass = new OutputPass();
@@ -403,7 +411,6 @@ class CinemaPostPipeline {
       this.depthTexture.dispose();
       this.depthTexture = new THREE.DepthTexture(pw, ph, THREE.UnsignedIntType);
       this.composer.renderTarget1.depthTexture = this.depthTexture;
-      this.gradePass.uniforms.tDepth.value = this.depthTexture;
     }
     const gtaoW = Math.max(32, Math.round(pw * profile.gtaoScale));
     const gtaoH = Math.max(32, Math.round(ph * profile.gtaoScale));

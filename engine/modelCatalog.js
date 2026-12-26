@@ -116,6 +116,16 @@ const ENVIRONMENT_PRESETS = [
 const CORE_CATALOG = [
   // --- MEVCUT KARAKTERLER ---
   {
+    id: "char_deniz",
+    name: "Deniz (Gerçekçi 3D)",
+    kind: "character",
+    group: "Karakterler (Mevcut Motor)",
+    sourceBadge: "3D",
+    description: "Konuşma, bakış, mimikler, oturma ve ayakta anlatım.",
+    defaultPosition: [0, 0, -1.19],
+    defaultParams: { expression: "default", speaking: true, gesture: "explain" }
+  },
+  {
     id: "char_gunduz",
     name: "3B G\xFCnd\xFCz (\u0130skeletli 3B Heykel \u2014 Ana Karakter)",
     kind: "character",

@@ -122,7 +122,13 @@ export class CinemaDirector {
     const fadeIn = shot.fadeIn !== undefined ? shot.fadeIn : (this.shots.length === 0 ? 0 : dCfg.defaultFadeIn);
     const fadeMode = shot.fadeMode || (fadeIn > 0 ? dCfg.defaultFadeMode : 'cut');
     const environment = shot.environment || shot.scene?.userData?.environmentId || 'gunduz_studio_clean';
-    const cinema = resolveSceneCinema(environment, shot.cinema);
+    const cinema = { ...resolveSceneCinema(environment, shot.cinema) };
+    if (this.style === 'realistic_3d' && !shot.cinema?.look) {
+      Object.assign(cinema, {
+        bloomStrength: 0.09, saturation: 1.01, contrast: 1.06,
+        filmGrainStrength: 0.009, vignetteStrength: 0.17, dofStrength: 0.18,
+      }, shot.cinema);
+    }
 
     this.shots.push({
       ...shot,
@@ -140,17 +146,20 @@ export class CinemaDirector {
    * Sculta/GLB modellerini ve gömülü fontları eksiksiz yükler.
    */
   async prepare() {
-    const hdriTasks = [];
+    const assetTasks = [];
     const seenScenes = new Set();
 
     for (const shot of this.shots) {
       if (!shot.scene || seenScenes.has(shot.scene)) continue;
       seenScenes.add(shot.scene);
+      shot.scene.traverse((node) => {
+        if (node.userData.rigReady) assetTasks.push(node.userData.rigReady);
+      });
       const hdriId = shot.hdri || shot.scene.userData?.hdriId || 'warm_interior';
       if (!shot.scene.environment) {
         shot.scene.environment = getImmediateFallbackEnv(this.renderer);
       }
-      hdriTasks.push(
+      assetTasks.push(
         loadHdriEnvironment(this.renderer, hdriId).then((envTex) => {
           shot.scene.environment = envTex;
           this._loadedHdriScenes.add(shot.scene);
@@ -159,7 +168,7 @@ export class CinemaDirector {
     }
 
     await Promise.all([
-      ...hdriTasks,
+      ...assetTasks,
       waitAllSceneAssets(),
       waitAllPendingTextures(),
       document.fonts?.ready || Promise.resolve(),

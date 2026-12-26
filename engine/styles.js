@@ -158,6 +158,14 @@ export const STYLE_PRESETS = {
   },
 };
 
+STYLE_PRESETS.realistic_3d = {
+  ...STYLE_PRESETS.cinema,
+  id: 'realistic_3d',
+  label: 'Gerçekçi 3D',
+  description: 'Deniz, doğal ışık, fiziksel yüzeyler ve sinematik kamera.',
+  director: { ...STYLE_PRESETS.cinema.director, bloomStrength: 0.09, saturation: 1.01 },
+};
+
 export function getStylePreset(styleName = DEFAULT_STYLE) {
   const key = String(styleName || DEFAULT_STYLE).toLowerCase().trim();
   return STYLE_PRESETS[key] || STYLE_PRESETS[DEFAULT_STYLE];
