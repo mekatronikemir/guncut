@@ -1,0 +1,6 @@
+# Stilize Megafon
+horn = cone(0.048, 0.145, 0.32, segs=32, axis=y) | move(0, 0.06, 0.22) | mat("mega_white", color=(0.95, 0.96, 0.98), metallic=0.1, roughness=0.35)
+rim = torus(0.145, 0.014, segs=32, rings=12) | rot(90, 0, 0) | move(0, 0.22, 0.22) | mat("mega_red", color=(0.90, 0.22, 0.18), metallic=0.15, roughness=0.32)
+back_cap = cyl(0.052, 0.09, segs=24, axis=y) | move(0, -0.14, 0.22) | mat("mega_red", color=(0.90, 0.22, 0.18), metallic=0.15, roughness=0.35)
+grip = box(0.036, 0.058, 0.17, z0=0.0) | rot(16, 0, 0) | move(0, -0.06, 0.02) | mat("dark_grip", color=(0.16, 0.18, 0.22), metallic=0.2, roughness=0.6)
+trigger = box(0.018, 0.03, 0.05, z0=0.10) | move(0, -0.01, 0) | mat("mega_red", color=(0.90, 0.22, 0.18), metallic=0.2, roughness=0.4)

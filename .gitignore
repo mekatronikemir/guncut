@@ -1,0 +1,16 @@
+node_modules/
+projects/*/.hyperframes/
+projects/*/out-raw.mp4
+projects/*/final.mp4
+projects/*/_tmp_*/
+projects/*/snap-check/
+projects/*/lib/
+projects/*/assets/textures/
+projects/*/assets/models/sculta/
+projects/*/assets/fonts/
+projects/*/assets/gunduz/
+projects/*/assets/*.wav
+projects/*/assets/voice.mp3
+.DS_Store
+Thumbs.db
+*.log

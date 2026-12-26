@@ -1,0 +1,7 @@
+# Altın Ödül Kupası (~0.46m yükseklik)
+plinth = box(0.18, 0.18, 0.08, z0=0) | bevel(vertical, 0.012, segs=2) | mat("marble_dark", color=(0.14, 0.15, 0.19), metallic=0.15, roughness=0.28)
+plaque = box(0.12, 0.012, 0.042, z0=0.019) | move(0, 0.088, 0) | mat("gold_bright", color=(0.95, 0.76, 0.22), metallic=0.92, roughness=0.20)
+stem = revolve([(0.055, 0.08), (0.042, 0.11), (0.022, 0.17), (0.036, 0.21), (0.025, 0.23)], segs=28) | mat("gold_bright", color=(0.95, 0.76, 0.22), metallic=0.92, roughness=0.18)
+cup = revolve([(0.026, 0.22), (0.088, 0.27), (0.118, 0.36), (0.126, 0.45), (0.112, 0.45), (0.104, 0.36), (0.072, 0.28), (0.02, 0.25)], segs=32) | mat("gold_bright", color=(0.96, 0.78, 0.24), metallic=0.94, roughness=0.16)
+handle_r = arc_tube(center=(0.105, 0, 0.355), rx=0.055, rz=0.072, start=-82, end=82, r=0.013) | mat("gold_bright", color=(0.95, 0.76, 0.22), metallic=0.92, roughness=0.18)
+handle_l = arc_tube(center=(-0.105, 0, 0.355), rx=0.055, rz=0.072, start=98, end=262, r=0.013) | mat("gold_bright", color=(0.95, 0.76, 0.22), metallic=0.92, roughness=0.18)

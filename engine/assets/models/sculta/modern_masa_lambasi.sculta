@@ -1,0 +1,7 @@
+# Modern Mimar Masa Lambası (~0.56m)
+base = cyl(0.10, 0.028, segs=28, z0=0) | mat("lamp_navy", color=(0.14, 0.22, 0.34), metallic=0.45, roughness=0.38)
+arm1 = cyl(0.012, 0.32, segs=14, z0=0.02) | rot(0, -22, 0) | move(-0.05, 0, 0) | mat("brass", color=(0.84, 0.68, 0.30), metallic=0.88, roughness=0.24)
+joint = sphere(0.022, segs=16) | move(-0.11, 0, 0.31) | mat("lamp_navy", color=(0.14, 0.22, 0.34), metallic=0.5, roughness=0.35)
+arm2 = cyl(0.011, 0.28, segs=14, z0=0.31) | rot(0, 38, 0) | move(-0.02, 0, 0.02) | mat("brass", color=(0.84, 0.68, 0.30), metallic=0.88, roughness=0.24)
+shade = cone(0.095, 0.036, 0.13, segs=28, z0=0.42) | rot(0, 18, 0) | move(0.09, 0, 0.02) | mat("lamp_navy", color=(0.14, 0.22, 0.34), metallic=0.4, roughness=0.35)
+bulb = sphere(0.038, segs=18) | move(0.095, 0, 0.45) | mat("warm_glow", color=(1.0, 0.90, 0.52), metallic=0.0, roughness=0.15)

@@ -1,0 +1,7 @@
+# 3 Ciltli Kitap + Büyüteç
+b1 = box(0.28, 0.21, 0.048, z0=0) | bevel(vertical, 0.006, segs=2) | mat("book_navy", color=(0.15, 0.30, 0.56), metallic=0.05, roughness=0.62)
+b2 = box(0.26, 0.19, 0.044, z0=0.048) | rot(0, 0, 8) | mat("book_amber", color=(0.82, 0.52, 0.18), metallic=0.05, roughness=0.62)
+b3 = box(0.24, 0.18, 0.040, z0=0.092) | rot(0, 0, -6) | mat("book_teal", color=(0.16, 0.54, 0.52), metallic=0.05, roughness=0.62)
+lens_ring = torus(0.055, 0.009, segs=28, rings=12) | move(-0.02, 0.01, 0.145) | mat("brass", color=(0.84, 0.68, 0.30), metallic=0.88, roughness=0.24)
+lens_disc = cyl(0.052, 0.008, segs=24, z0=0.141) | move(-0.02, 0.01, 0) | mat("glass_cyan", color=(0.72, 0.90, 0.98), metallic=0.1, roughness=0.10)
+handle = cyl(0.011, 0.12, segs=14, axis=x) | rot(0, 0, -35) | move(0.072, -0.055, 0.145) | mat("walnut", color=(0.36, 0.22, 0.14), metallic=0.05, roughness=0.52)

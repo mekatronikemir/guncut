@@ -1,0 +1,7 @@
+# Podcast Mikrofon Pro (~0.42m yükseklik)
+base = cyl(0.11, 0.026, segs=32, z0=0) | mat("matte_black", color=(0.12, 0.14, 0.18), metallic=0.65, roughness=0.38)
+stem = cyl(0.016, 0.22, segs=20, z0=0.02) | mat("brushed_steel", color=(0.68, 0.72, 0.78), metallic=0.88, roughness=0.26)
+cradle = torus(0.068, 0.009, segs=24, rings=12) | move(0, 0, 0.27) | mat("accent_cobalt", color=(0.18, 0.46, 0.80), metallic=0.6, roughness=0.30)
+mic_body = cyl(0.042, 0.14, segs=28, z0=0.20) | mat("gunmetal", color=(0.20, 0.23, 0.28), metallic=0.78, roughness=0.30)
+led_ring = torus(0.043, 0.005, segs=28, rings=10) | move(0, 0, 0.34) | mat("glow_cyan", color=(0.22, 0.78, 0.98), metallic=0.1, roughness=0.15)
+capsule = sphere(0.042, segs=28, rings=16) | move(0, 0, 0.345) | mat("mesh_silver", color=(0.76, 0.80, 0.85), metallic=0.85, roughness=0.35)

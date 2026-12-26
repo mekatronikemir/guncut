@@ -1,0 +1,7 @@
+# 3B Kronometre (~0.26m)
+stand = box(0.14, 0.09, 0.024, z0=0) | bevel(vertical, 0.008, segs=2) | mat("matte_dark", color=(0.14, 0.16, 0.20), metallic=0.4, roughness=0.45)
+case_body = cyl(0.10, 0.044, segs=32, axis=y) | move(0, 0, 0.12) | mat("steel", color=(0.74, 0.78, 0.84), metallic=0.88, roughness=0.22)
+dial = cyl(0.084, 0.048, segs=32, axis=y) | move(0, 0.002, 0.12) | mat("dial_white", color=(0.96, 0.97, 0.98), metallic=0.0, roughness=0.4)
+hand_main = box(0.010, 0.052, 0.068, z0=0.12) | move(0, 0.005, 0.028) | rot(0, -32, 0) | mat("accent_red", color=(0.88, 0.18, 0.16), metallic=0.1, roughness=0.35)
+crown = cyl(0.020, 0.036, segs=16, z0=0.215) | mat("accent_red", color=(0.88, 0.18, 0.16), metallic=0.3, roughness=0.32)
+btn_side = cyl(0.014, 0.028, segs=14, z0=0.20) | rot(0, 35, 0) | move(0.068, 0, -0.01) | mat("steel", color=(0.74, 0.78, 0.84), metallic=0.88, roughness=0.22)

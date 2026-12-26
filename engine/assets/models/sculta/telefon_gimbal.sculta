@@ -1,0 +1,6 @@
+# Masaüstü Dikey Telefon Standı
+base = cyl(0.095, 0.018, segs=28, z0=0) | mat("alu_dark", color=(0.18, 0.20, 0.25), metallic=0.82, roughness=0.28)
+arm = box(0.028, 0.022, 0.24, z0=0.015) | rot(-10, 0, 0) | move(0, -0.02, 0) | mat("alu_silver", color=(0.74, 0.78, 0.84), metallic=0.88, roughness=0.22)
+clamp = box(0.115, 0.032, 0.044, z0=0.22) | mat("alu_dark", color=(0.16, 0.18, 0.22), metallic=0.75, roughness=0.32)
+phone = box(0.095, 0.014, 0.195, z0=0.15) | move(0, 0.012, 0) | bevel(vertical, 0.006, segs=2) | mat("phone_frame", color=(0.11, 0.13, 0.17), metallic=0.8, roughness=0.22)
+screen = box(0.084, 0.004, 0.180, z0=0.158) | move(0, 0.019, 0) | mat("screen_blue", color=(0.16, 0.48, 0.88), metallic=0.1, roughness=0.12)

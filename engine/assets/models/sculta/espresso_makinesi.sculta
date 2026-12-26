@@ -1,0 +1,8 @@
+# Masaüstü Espresso Makinesi (~0.36m)
+tray = box(0.26, 0.28, 0.035, z0=0) | bevel(vertical, 0.012, segs=2) | mat("chrome", color=(0.78, 0.82, 0.86), metallic=0.90, roughness=0.20)
+tower = box(0.24, 0.16, 0.30, z0=0.032) | move(0, -0.05, 0) | bevel(vertical, 0.016, segs=2) | mat("cobalt_body", color=(0.16, 0.36, 0.66), metallic=0.45, roughness=0.32)
+head = box(0.22, 0.12, 0.085, z0=0.25) | move(0, 0.05, 0) | bevel(vertical, 0.014, segs=2) | mat("chrome", color=(0.78, 0.82, 0.86), metallic=0.90, roughness=0.20)
+portafilter = cyl(0.036, 0.032, segs=20, z0=0.22) | move(0, 0.06, 0) | mat("chrome", color=(0.75, 0.78, 0.82), metallic=0.9, roughness=0.22)
+pf_handle = cyl(0.012, 0.11, segs=12, axis=y) | move(0, 0.13, 0.236) | mat("walnut", color=(0.38, 0.24, 0.14), metallic=0.05, roughness=0.5)
+cup = cyl(0.036, 0.072, segs=24, z0=0.035) | shell(0.005, open_top=true) | move(0, 0.06, 0) | mat("ceramic_cream", color=(0.95, 0.93, 0.88), metallic=0.0, roughness=0.32)
+gauge = cyl(0.024, 0.012, segs=20, axis=y) | move(0, 0.112, 0.295) | mat("dial_white", color=(0.96, 0.96, 0.94), metallic=0.05, roughness=0.35)

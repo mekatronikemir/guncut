@@ -1,0 +1,7 @@
+# Fikir Ampulü Masaüstü Objesi
+pedestal = cyl(0.095, 0.032, segs=28, z0=0) | mat("wood_warm", color=(0.64, 0.44, 0.26), metallic=0.0, roughness=0.58)
+socket = cyl(0.052, 0.068, segs=24, z0=0.03) | mat("brass", color=(0.82, 0.66, 0.28), metallic=0.88, roughness=0.24)
+ring1 = torus(0.054, 0.006, segs=24, rings=10) | move(0, 0, 0.055) | mat("brass", color=(0.82, 0.66, 0.28), metallic=0.88, roughness=0.24)
+ring2 = torus(0.054, 0.006, segs=24, rings=10) | move(0, 0, 0.078) | mat("brass", color=(0.82, 0.66, 0.28), metallic=0.88, roughness=0.24)
+neck = cone(0.050, 0.088, 0.08, segs=28, z0=0.095) | mat("bulb_glow", color=(1.0, 0.88, 0.34), metallic=0.05, roughness=0.18)
+globe = sphere(0.105, segs=28, rings=18) | move(0, 0, 0.245) | mat("bulb_glow", color=(1.0, 0.88, 0.34), metallic=0.05, roughness=0.16)

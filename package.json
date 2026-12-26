@@ -1,0 +1,27 @@
+{
+  "name": "guncut-video-motoru",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GünCut Otonom Ajan 3B Sinema Video Motoru (Three.js 0.187 AgX + HDRI + PBR + GTAO + Bokeh + Volumetrik + Sculta WASM + 3B Gündüz v4 + Çöp Adam / Roblox / Minecraft / Tarih + HyperFrames + Edge TTS + Stereo Foley/BGM + -14 LUFS Mastering)",
+  "scripts": {
+    "build-addons": "node scripts/build-three-addons.mjs",
+    "new-short": "node .agents/skills/guncut-video-motoru/scripts/new-short.mjs",
+    "from-spec": "node .agents/skills/guncut-video-motoru/scripts/from-spec.mjs",
+    "tts": "node .agents/skills/guncut-video-motoru/scripts/tts.mjs",
+    "synth-audio": "node .agents/skills/guncut-video-motoru/scripts/audio-synth.mjs",
+    "sculta-build": "node .agents/skills/guncut-video-motoru/scripts/sculta-build.mjs",
+    "catalog": "node .agents/skills/guncut-video-motoru/scripts/catalog.mjs",
+    "render": "node .agents/skills/guncut-video-motoru/scripts/render.mjs",
+    "master": "node .agents/skills/guncut-video-motoru/scripts/master.mjs",
+    "diagnose": "python .agents/skills/guncut-video-motoru/scripts/diagnose.py"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "ffprobe-static": "^3.1.0",
+    "hyperframes": "^0.9.33"
+  }
+}

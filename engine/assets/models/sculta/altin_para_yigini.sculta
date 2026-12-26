@@ -1,0 +1,5 @@
+# Altın Sikke Kuleleri + Külçe
+bar = box(0.18, 0.09, 0.052, z0=0) | bevel(top_rim, 0.014, segs=2) | move(-0.08, 0, 0) | mat("gold", color=(0.96, 0.78, 0.22), metallic=0.94, roughness=0.18)
+s1 = cyl(0.044, 0.016, segs=24, z0=0) | array(7, (0, 0, 0.017)) | move(0.08, -0.03, 0) | mat("gold", color=(0.96, 0.78, 0.22), metallic=0.94, roughness=0.18)
+s2 = cyl(0.044, 0.016, segs=24, z0=0) | array(4, (0, 0, 0.017)) | move(0.14, 0.05, 0) | mat("gold_warm", color=(0.92, 0.70, 0.18), metallic=0.92, roughness=0.22)
+s3 = cyl(0.044, 0.016, segs=24, z0=0) | array(9, (0, 0, 0.017)) | move(0.03, 0.08, 0) | mat("gold", color=(0.96, 0.78, 0.22), metallic=0.94, roughness=0.18)
