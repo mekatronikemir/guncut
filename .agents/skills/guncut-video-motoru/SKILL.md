@@ -85,10 +85,12 @@ Katalogda olmayan özel bir nesneye ihtiyaç duyarsan `.sculta` koduyla anında 
 npm run sculta-build -- --code <tarif.sculta> --out projects/<proje-slug>/assets/models/custom/<nesne>.glb
 ```
 
-### 3. Ücretsiz Seslendirme ve Otomatik Altyazı
+### 3. Otomatik Gemini Voice Seslendirme ve Altyazı
+Varsayılan seslendirme motoru **Gemini Voice (`gemini-3.8-flash-tts`)**'tur (`.env` dosyasındaki `GEMINI_API_KEY` veya `gemini-api` CLI ile otomatik çalışır):
 ```powershell
-npm run tts -- --project projects/<proje-slug> --voice tr-TR-AhmetNeural --rate +6%
+npm run tts -- --project projects/<proje-slug> --voice Charon
 ```
+- Diğer hazır Gemini sesleri: `Kore`, `Puck`, `Charon`, `Aoede`, `Fenrir`, `Algenib`, `Gacrux`, `Sulafat`, `Enceladus` (isteğe bağlı `--delivery "energetic, engaging narrator"` ile tonlama verilebilir; `--provider edge` ile çevrimdışı Edge TTS yedeği de desteklenir).
 - `projects/<proje-slug>/captions.js` içindeki `VOICE_DURATION` (+0.2 sn nefes payı) değerini `index.html` içindeki `data-duration` ve `_d` ile birebir eşitle!
 
 ### 4. Stereo Foley / SFX ve Çok-Ruh-Halli Sidechain BGM Sentezi

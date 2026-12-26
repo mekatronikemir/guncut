@@ -1,10 +1,37 @@
 #!/usr/bin/env node
-// scripts/tts.mjs — %100 Ucretsiz Turkce/Ingilizce TTS (edge-tts) + Ozel Ses Dosyasi + Rechunk Destegi (v2)
-// Hem assets/voice.mp3 hem de Rick's Clips v2 standardinda tok 1-2 kelimelik (maks ~12 harf) captions.json + captions.js uretir.
+// scripts/tts.mjs — Otomatik Gemini Voice (gemini-3.8-flash-tts) + Opsiyonel Edge TTS & Özel Ses + Altyazı Üretici (v3)
+// Varsayılan: Gemini Voice (gemini-3.8-flash-tts, .env / GEMINI_API_KEY veya gemini-api CLI ile)
+// Hem assets/voice.mp3 hem de tarza uygun captions.json + captions.js üretir.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(__dirname, '../../../..');
+
+function loadDotEnv() {
+  for (const fname of ['.env.local', '.env']) {
+    const p = path.join(repoRoot, fname);
+    if (!fs.existsSync(p)) continue;
+    const lines = fs.readFileSync(p, 'utf8').split(/\r?\n/);
+    for (const raw of lines) {
+      const ln = raw.trim();
+      if (!ln || ln.startsWith('#')) continue;
+      const eq = ln.indexOf('=');
+      if (eq <= 0) continue;
+      const key = ln.slice(0, eq).trim();
+      let val = ln.slice(eq + 1).trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      if (!process.env[key] && val) process.env[key] = val;
+    }
+  }
+}
+
+loadDotEnv();
 
 function parseArgs(argv) {
   const args = {};
@@ -457,7 +484,202 @@ function detectProjectStyle(projectDir, cliStyle) {
   return 'cop-adam';
 }
 
-function main() {
+function hasGeminiApiCli() {
+  const probe = spawnSync('gemini-api', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32' });
+  return probe.status === 0;
+}
+
+function polishAndTrimWav({ tempWav, words, text, outMp3, projectDir, style }) {
+  const isFastCutStyle = style === 'roblox' || style === 'minecraft';
+  const maxPause = isFastCutStyle ? 0.13 : 0.14;
+  const keepPause = isFastCutStyle ? 0.095 : 0.105;
+  const turnBeatKeep = isFastCutStyle ? 0.24 : 0.28;
+  const dramaticBeatWords = /^(bakın|yani|ama|ancak|işte|halbuki|üstelik|sonunda)\b/iu;
+
+  const sd = spawnSync(
+    'ffmpeg',
+    ['-i', tempWav, '-af', 'silencedetect=noise=-34dB:d=0.06', '-f', 'null', '-'],
+    { encoding: 'utf8' }
+  );
+
+  const cuts = [];
+  const rawDur = probeDuration(tempWav);
+  const lines = (sd.stderr || '').split('\n');
+  let curStart = null;
+  for (const ln of lines) {
+    const ms = ln.match(/silence_start:\s*([0-9.]+)/);
+    const me = ln.match(/silence_end:\s*([0-9.]+)/);
+    if (ms) curStart = Number(ms[1]);
+    if (me && curStart !== null) {
+      const end = Number(me[1]);
+      const silDur = end - curStart;
+      if (curStart <= 0.05 && silDur > 0.035) {
+        cuts.push({ from: 0, to: Math.max(0, end - 0.03) });
+      } else if (end >= rawDur - 0.08 && silDur > 0.14) {
+        cuts.push({ from: curStart + 0.12, to: rawDur });
+      } else if (curStart > 0.05 && end < rawDur - 0.08 && silDur > maxPause) {
+        const nextWord = Array.isArray(words) ? words.find((w) => w.start >= curStart - 0.05) : null;
+        const isTurnBeat = nextWord && dramaticBeatWords.test(String(nextWord.text || '').trim());
+        const targetKeep = isTurnBeat ? turnBeatKeep : keepPause;
+        if (silDur > targetKeep + 0.03) {
+          cuts.push({ from: curStart + targetKeep * 0.5, to: end - targetKeep * 0.5 });
+        }
+      }
+      curStart = null;
+    }
+  }
+
+  const voicePolishAf =
+    'highpass=f=110:poles=2,equalizer=f=90:t=q:w=1.0:g=-3.5,equalizer=f=3600:t=q:w=1.1:g=2.6,treble=g=2.2:f=8200,acompressor=threshold=-18dB:ratio=2.6:attack=5:release=55';
+
+  if (cuts.length > 0) {
+    const keepSegments = [];
+    let pos = 0;
+    for (const c of cuts) {
+      if (c.from > pos + 0.002) keepSegments.push([pos, c.from]);
+      pos = Math.max(pos, c.to);
+    }
+    if (pos < rawDur - 0.002) keepSegments.push([pos, rawDur]);
+
+    const filterParts = keepSegments.map(
+      ([s, e], i) => `[0:a]atrim=start=${s.toFixed(4)}:end=${e.toFixed(4)},asetpts=PTS-STARTPTS[a${i}]`
+    );
+    const concatIn = keepSegments.map((_, i) => `[a${i}]`).join('');
+    const filterGraph = `${filterParts.join(';')};${concatIn}concat=n=${keepSegments.length}:v=0:a=1[cat];[cat]${voicePolishAf}[outa]`;
+
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error',
+      '-i', tempWav,
+      '-filter_complex', filterGraph,
+      '-map', '[outa]',
+      '-ar', '48000', '-ac', '2', '-b:a', '192k',
+      outMp3,
+    ]);
+
+    if (Array.isArray(words) && words.length > 0) {
+      const shiftTime = (t) => {
+        let removed = 0;
+        for (const c of cuts) {
+          if (t >= c.to) removed += c.to - c.from;
+          else if (t > c.from) removed += t - c.from;
+        }
+        return Math.max(0, t - removed);
+      };
+      words = words.map((w) => ({
+        ...w,
+        start: shiftTime(w.start),
+        end: Math.max(shiftTime(w.start) + 0.06, shiftTime(w.end)),
+      }));
+    }
+    console.log(
+      `Sessizlik tiraslandi: ${cuts.length} bosluk sikilastirildi (${rawDur.toFixed(2)}s -> ${probeDuration(outMp3).toFixed(2)}s)`
+    );
+  } else {
+    execFileSync('ffmpeg', [
+      '-y', '-v', 'error',
+      '-i', tempWav,
+      '-af', voicePolishAf,
+      '-ar', '48000', '-ac', '2', '-b:a', '192k',
+      outMp3,
+    ]);
+  }
+  if (fs.existsSync(tempWav)) fs.unlinkSync(tempWav);
+
+  const duration = probeDuration(outMp3);
+  if (!Array.isArray(words) || words.length === 0) {
+    words = estimateWordTimings(text, duration);
+  } else {
+    words = restorePunctuation(words, text);
+  }
+
+  const cues = chunkWordsToCaptions(words, style);
+  writeCaptionOutputs(projectDir, cues, duration);
+  return duration;
+}
+
+async function runGeminiTts({ text, voice, model, delivery, outMp3, projectDir, style = 'cinema' }) {
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || '';
+  const selectedVoice = voice || process.env.GEMINI_TTS_VOICE || 'Charon';
+  const selectedModel = model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts';
+  const rawWav = outMp3.replace(/\.mp3$/, '.gemini.raw.wav');
+
+  // 1. Öncelik: gemini-api CLI kuruluysa doğrudan onu kullan
+  if (!apiKey && hasGeminiApiCli()) {
+    console.log(`Gemini Voice (gemini-api CLI) uretiliyor: model=${selectedModel}, ses=${selectedVoice}`);
+    const tmpTxt = path.join(projectDir, '.tts-input.tmp.txt');
+    fs.writeFileSync(tmpTxt, text, 'utf8');
+    const cliArgs = ['tts', '-f', tmpTxt, '-m', selectedModel, '-v', selectedVoice, '--out', rawWav];
+    if (delivery) cliArgs.push('--style', delivery);
+    const res = spawnSync('gemini-api', cliArgs, { encoding: 'utf8', shell: process.platform === 'win32' });
+    if (fs.existsSync(tmpTxt)) fs.unlinkSync(tmpTxt);
+    if (res.status !== 0 || !fs.existsSync(rawWav)) {
+      throw new Error(`gemini-api tts basarisiz:\n${res.stderr || res.stdout}`);
+    }
+  } else if (apiKey) {
+    // 2. Doğrudan resmi Gemini Interactions REST API (sıfır dış paket!)
+    console.log(`Gemini Voice (REST API) uretiliyor: model=${selectedModel}, ses=${selectedVoice}`);
+    const contentItem = { type: 'text', text };
+    if (delivery) {
+      contentItem.annotations = [{ type: 'speech_metadata', style: delivery }];
+    }
+    const payload = {
+      model: selectedModel,
+      input: [{ type: 'user_input', content: [contentItem] }],
+      response_format: { type: 'audio' },
+      generation_config: {
+        speech_config: [{ voice: selectedVoice }],
+      },
+    };
+    const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error(`Gemini Voice API hatasi (${resp.status}): ${errText.slice(0, 400)}`);
+    }
+    const data = await resp.json();
+    let audioB64 = data?.output_audio?.data || null;
+    if (!audioB64 && Array.isArray(data?.steps)) {
+      for (let i = data.steps.length - 1; i >= 0; i--) {
+        const st = data.steps[i];
+        if (st?.type !== 'model_output' || !Array.isArray(st.content)) continue;
+        const audioBlock = [...st.content].reverse().find((c) => c?.type === 'audio' && c?.data);
+        if (audioBlock) {
+          audioB64 = audioBlock.data;
+          break;
+        }
+      }
+    }
+    if (!audioB64 && Array.isArray(data?.outputs)) {
+      const audioBlock = [...data.outputs].reverse().find((c) => c?.type === 'audio' && c?.data);
+      if (audioBlock) audioB64 = audioBlock.data;
+    }
+    if (!audioB64) {
+      throw new Error('Gemini Voice yanitinda ses verisi bulunamadi.');
+    }
+    fs.writeFileSync(rawWav, Buffer.from(audioB64, 'base64'));
+  } else {
+    throw new Error(
+      'Gemini Voice icin GEMINI_API_KEY bulunamadi (ve gemini-api CLI kurulu degil).\n' +
+        `Cozum: ${path.join(repoRoot, '.env')} dosyasina GEMINI_API_KEY=AIza... ekleyin veya "gemini-api configure" calistirin.\n` +
+        'Alternatif olarak cevrimdisi Edge TTS icin --provider edge kullanabilirsiniz.'
+    );
+  }
+
+  const tempWav = outMp3.replace(/\.mp3$/, '.tmp.wav');
+  execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', rawWav, '-ar', '48000', '-ac', '2', tempWav]);
+  if (fs.existsSync(rawWav)) fs.unlinkSync(rawWav);
+
+  const duration = polishAndTrimWav({ tempWav, words: null, text, outMp3, projectDir, style });
+  console.log(`Gemini Voice hazir: ${path.relative(process.cwd(), outMp3)} (${duration.toFixed(2)} sn, ses=${selectedVoice}, tarz=${style})`);
+}
+
+async function main() {
   const args = parseArgs(process.argv);
   const projectDir = path.resolve(args.project || '.');
   const assetsDir = path.join(projectDir, 'assets');
@@ -491,25 +713,55 @@ function main() {
 
   if (!text) {
     console.error(
-      'Kullanim: node tts.mjs --project projects/<ad> [--style cop-adam|roblox|minecraft] [--script script.txt | --text "..."] [--voice tr-TR-AhmetNeural] [--rate +6%] [--custom-audio ses.wav] [--rechunk-only]'
+      'Kullanim: node tts.mjs --project projects/<ad> [--provider gemini|edge] [--voice Charon] [--delivery "energetic narrator"] [--model gemini-3.8-flash-tts] [--script script.txt | --text "..."] [--custom-audio ses.wav] [--rechunk-only]'
     );
     process.exit(1);
   }
 
-  runEdgeTts({
-    text,
-    voice: args.voice || 'tr-TR-AhmetNeural',
-    rate: args.rate || (style === 'roblox' ? '+8%' : style === 'minecraft' ? '+7%' : style === 'tarih' ? '+7%' : '+8%'),
-    pitch: args.pitch || '+0Hz',
-    outMp3,
-    projectDir,
-    style,
-  });
+  // Varsayılan sağlayıcı: Gemini Voice (kullanıcı özellikle --provider edge verirse Edge TTS kullanılır)
+  const provider = String(args.provider || 'gemini').toLowerCase().trim();
+  if (provider === 'edge') {
+    runEdgeTts({
+      text,
+      voice: args.voice || 'tr-TR-AhmetNeural',
+      rate: args.rate || (style === 'roblox' ? '+8%' : style === 'minecraft' ? '+7%' : style === 'tarih' ? '+7%' : '+8%'),
+      pitch: args.pitch || '+0Hz',
+      outMp3,
+      projectDir,
+      style,
+    });
+    return;
+  }
+
+  try {
+    await runGeminiTts({
+      text,
+      voice: args.voice || process.env.GEMINI_TTS_VOICE || 'Charon',
+      model: args.model || process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts',
+      delivery: args.delivery || args.tone || 'energetic, clear, engaging Turkish storyteller',
+      outMp3,
+      projectDir,
+      style,
+    });
+  } catch (err) {
+    if (args['fallback-edge']) {
+      console.warn(`Gemini Voice kullanilamadi (${err.message}); --fallback-edge ile Edge TTS deneniyor...`);
+      runEdgeTts({
+        text,
+        voice: 'tr-TR-AhmetNeural',
+        rate: args.rate || '+6%',
+        pitch: args.pitch || '+0Hz',
+        outMp3,
+        projectDir,
+        style,
+      });
+    } else {
+      throw err;
+    }
+  }
 }
 
-try {
-  main();
-} catch (err) {
+main().catch((err) => {
   console.error('TTS hatasi:', err.message || err);
   process.exit(1);
-}
+});

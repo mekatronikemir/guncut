@@ -33,8 +33,8 @@ npm run from-spec -- --spec yol/proje.json --slug benim-videom
 # Yeni 3B Sculta nesnesi üret
 npm run sculta-build -- --code model.sculta --out projects/benim-videom/assets/models/custom/model.glb
 
-# Seslendirme + altyazı ve stereo SFX/BGM üret
-npm run tts -- --project projects/benim-videom --voice tr-TR-AhmetNeural --rate +6%
+# Seslendirme (varsayılan: Gemini Voice — .env içinde GEMINI_API_KEY gerektirir) + altyazı ve stereo SFX/BGM üret
+npm run tts -- --project projects/benim-videom --voice Charon
 npm run synth-audio -- --project projects/benim-videom --sfx all --bgm-duration 46 --moods "0-15:curious,15-35:noir,35-46:happy"
 
 # Doğrula, snapshot al, render et, -14 LUFS mastering ve teşhis çalıştır
