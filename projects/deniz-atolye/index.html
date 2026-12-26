@@ -17,14 +17,14 @@
   </style>
 </head>
 <body>
-  <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+  <div id="root" data-composition-id="main" data-start="0" data-duration="27" data-width="1080" data-height="1920">
     <!-- Seslendirme, BGM ve SFX <audio> etiketleri buraya eklenir -->
   </div>
   <script>
     window.__timelines = window.__timelines || {};
     window.__timelines["main"] = {
       _t: 0,
-      _d: 4,
+      _d: 27,
       duration() { return this._d; },
       time(t) { if (t === undefined) return this._t; this._t = t; if (window.__rcDirector) window.__rcDirector.renderAt(t); return this; },
       seek(t) { return this.time(t); },

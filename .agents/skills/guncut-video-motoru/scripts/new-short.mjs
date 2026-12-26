@@ -177,7 +177,14 @@ const sceneJs = path.join(projectDir, 'scene.js');
 if (!fs.existsSync(sceneJs)) {
   fs.writeFileSync(
     sceneJs,
-    `// scene.js — GünCut Otonom Sinema Video Motoru başlangıç sahnesi
+    realistic ? `// Gündüz ofiste anlatır. Hikâye planları ayrı kamera ve oyuncularla kurulur.
+import { runStudioProject } from './lib/engine/cinema/StudioProjectPlayer.js';
+import { realisticStory } from './lib/engine/realisticStory.js';
+import { CAPTIONS } from './captions.js';
+
+const project = realisticStory(${duration});
+await runStudioProject(project, { captions: CAPTIONS });
+` : `// scene.js — GünCut Otonom Sinema Video Motoru başlangıç sahnesi
 import * as THREE from './lib/three.module.js';
 import {
   CinemaDirector,
@@ -191,7 +198,8 @@ import { applyCameraTrack } from './lib/engine/camera.js';
 import { CAPTIONS } from './captions.js';
 
 setAssetBaseUrl('./assets');
-${realistic ? '' : "await preloadGunduzTextures('./assets/gunduz');\nawait new Promise((r) => setTimeout(r, 40));"}
+await preloadGunduzTextures('./assets/gunduz');
+await new Promise((r) => setTimeout(r, 40));
 
 const director = new CinemaDirector({
   root: document.getElementById('root'),
@@ -204,15 +212,15 @@ const director = new CinemaDirector({
 
 const office = createCinemaEnvironment('gunduz_studio_clean', {
   style: '${style}',
-  studioMonitor: { badge: '${realistic ? 'DENİZ' : 'GÜNDÜZ'} ●', title: '${slug.toUpperCase()}', subtitle: 'GÜNCUT MOTORU' },
+  studioMonitor: { badge: 'GÜNDÜZ ●', title: '${slug.toUpperCase()}', subtitle: 'GÜNCUT MOTORU' },
   renderer: director.renderer,
 });
 
 const gunduz = createCatalogObject({
   id: 'gunduz_main',
-  catalogId: '${realistic ? 'char_deniz' : 'char_gunduz'}',
+  catalogId: 'char_gunduz',
   kind: 'character',
-  position: [0, 0, ${realistic ? -1.19 : -0.88}],
+  position: [0, 0, -0.88],
   rotation: [0, 0, 0],
   scale: [1, 1, 1],
   params: { expression: 'default', speaking: true, gesture: 'explain' },
@@ -236,8 +244,8 @@ director.addShot({
     applyCameraTrack(
       cam,
       [
-        { t: 0, pos: [0.42, 1.56, ${realistic ? 0.78 : 2.02}], look: [0, 1.24, ${realistic ? -1.12 : -0.78}], fov: 44 },
-        { t: ${duration}, pos: [-0.36, 1.52, ${realistic ? 0.6 : 1.88}], look: [0, 1.24, ${realistic ? -1.12 : -0.78}], fov: 42, ease: 'inOutCubic' },
+        { t: 0, pos: [0.42, 1.56, 2.02], look: [0, 1.24, -0.78], fov: 44 },
+        { t: ${duration}, pos: [-0.36, 1.52, 1.88], look: [0, 1.24, -0.78], fov: 42, ease: 'inOutCubic' },
       ],
       t,
       { drift: 0.022, seed: 1 }

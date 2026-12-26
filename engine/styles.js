@@ -162,7 +162,7 @@ STYLE_PRESETS.realistic_3d = {
   ...STYLE_PRESETS.cinema,
   id: 'realistic_3d',
   label: 'Gerçekçi 3D',
-  description: 'Deniz, doğal ışık, fiziksel yüzeyler ve sinematik kamera.',
+  description: 'Gündüz anlatır. Hikâye sahnelerinde insan karakterler, fiziksel malzemeler ve sinematik kamera kullanılır.',
   director: { ...STYLE_PRESETS.cinema.director, bloomStrength: 0.09, saturation: 1.01 },
 };
 

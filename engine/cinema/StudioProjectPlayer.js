@@ -10,6 +10,7 @@ import {
   updateManagedObjectAnimation,
 } from './SceneFactory.js';
 import { resolveAssetUrl, setAssetBaseUrl } from './assetPaths.js';
+import { resolveCast } from '../realisticStory.js';
 import { applyCameraTrack } from '../camera.js';
 
 /**
@@ -29,17 +30,20 @@ export async function runStudioProject(project, opts = {}) {
 
   // 1. Gündüz ifade dokularını & 3B heykeli Frame 0 öncesi yükle
   const style = project.style || 'cinema';
-  const neededExpressions = new Set(['default']);
-  for (const sc of project.scenes || []) {
-    for (const o of sc.objects || []) {
-      if (o.catalogId === 'char_gunduz' && o.params?.expression) {
-        neededExpressions.add(String(o.params.expression));
-      }
+  const scenes = (project.scenes || []).map(sc => resolveCast(style, sc));
+  const neededExpressions = new Set();
+  for (const sc of scenes) {
+    for (const o of sc.objects) {
+      if ((o.catalogId || o.id) !== 'char_gunduz') continue;
+      const p = o.params || {};
+      neededExpressions.add(String(p.expression || 'default'));
+      if (p.headphones) neededExpressions.add('focused');
+      if (p.questionMark) neededExpressions.add('thinking');
+      if (p.lightbulb) neededExpressions.add('idea');
     }
   }
-  if (style !== 'realistic_3d') {
+  if (neededExpressions.size > 0 || style !== 'realistic_3d') {
     await preloadGunduzTextures(resolveAssetUrl('gunduz'), Array.from(neededExpressions));
-    await new Promise((r) => setTimeout(r, 40));
   }
 
   // 2. Altyazıları proje.json veya dış captions.js'den al
@@ -66,37 +70,32 @@ export async function runStudioProject(project, opts = {}) {
 
   // 3. Her sahneyi gerçek 3B sinema seti + nesneler + kamera yolu ile oluştur
   let cursor = 0;
-  for (let i = 0; i < (project.scenes || []).length; i++) {
-    const sc = project.scenes[i];
+  for (let i = 0; i < scenes.length; i++) {
+    const sc = scenes[i];
     const dur = Math.max(0.2, Number(sc.duration || 4.0));
     const start = cursor;
     const end = cursor + dur;
     cursor = end;
 
+    const narrator = sc.role === 'narrator';
     const env = createCinemaEnvironment(sc.environment || 'gunduz_studio_clean', {
-      style,
+      style: narrator && style === 'realistic_3d' ? 'cinema' : style,
       studioMonitor: sc.studioMonitor || null,
       backgroundColor: sc.backgroundColor || null,
       renderer: director.renderer,
     });
 
     const managedObjects = [];
-    for (const objSpec of sc.objects || []) {
-      const adapt = style === 'realistic_3d' && (objSpec.catalogId || objSpec.id) === 'char_gunduz';
-      const spec = adapt ? { ...objSpec, catalogId: 'char_deniz' } : objSpec;
+    for (const spec of sc.objects) {
       const m = createCatalogObject(spec, { hideGizmos: true });
-      if ((spec.catalogId || spec.id) === 'char_deniz' && /^(gunduz_|cinema_podcast|cinematic_library)/.test(env.environmentId)
-          && (!spec.position || (adapt && spec.position[2] === -0.88))) {
-        m.root.position.z = -1.19;
-      }
       env.scene.add(m.root);
       managedObjects.push(m);
     }
 
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.08, 180);
     if (style === 'realistic_3d') {
-      camera.position.set(0.26, 1.55, 1.45);
-      camera.lookAt(0, 1.31, -0.7);
+      camera.position.set(0.26, 1.55, narrator ? 1.93 : 2.48);
+      camera.lookAt(0, narrator ? 1.24 : 1.28, narrator ? -0.78 : 0);
     }
     const kfs = Array.isArray(sc.cameraKeyframes) ? sc.cameraKeyframes : [];
     const drift = sc.cameraDrift ?? 0.022;
@@ -110,6 +109,8 @@ export async function runStudioProject(project, opts = {}) {
       fadeIn,
       fadeMode,
       environment: sc.environment || 'gunduz_studio_clean',
+      role: sc.role,
+      disableFramingGuard: sc.disableFramingGuard === true,
       cinema: sc.cinema,
       hdri: env.hdriId,
       scene: env.scene,
@@ -122,7 +123,13 @@ export async function runStudioProject(project, opts = {}) {
           });
         }
         for (const m of managedObjects) {
-          updateManagedObjectAnimation(m, localT, env.environmentId);
+          if ((m.data.catalogId || m.data.id) === 'char_gunduz' && opts.narrationLevel) {
+            const level = opts.narrationLevel(start + localT);
+            const data = { ...m.data, params: { ...m.data.params, mouthOpen: level } };
+            updateManagedObjectAnimation({ ...m, data }, localT, env.environmentId);
+          } else {
+            updateManagedObjectAnimation(m, localT, env.environmentId);
+          }
         }
         if (kfs.length > 0) {
           applyCameraTrack(camera, kfs, localT, {

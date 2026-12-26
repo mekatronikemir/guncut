@@ -123,7 +123,7 @@ export class CinemaDirector {
     const fadeMode = shot.fadeMode || (fadeIn > 0 ? dCfg.defaultFadeMode : 'cut');
     const environment = shot.environment || shot.scene?.userData?.environmentId || 'gunduz_studio_clean';
     const cinema = { ...resolveSceneCinema(environment, shot.cinema) };
-    if (this.style === 'realistic_3d' && !shot.cinema?.look) {
+    if (this.style === 'realistic_3d' && shot.role !== 'narrator' && !shot.cinema?.look) {
       Object.assign(cinema, {
         bloomStrength: 0.09, saturation: 1.01, contrast: 1.06,
         filmGrainStrength: 0.009, vignetteStrength: 0.17, dofStrength: 0.18,

@@ -1,50 +1,55 @@
-# Gerçekçi 3D ile üretim
+# Gerçekçi 3D hikâye üretimi
 
-Gündüz için kullandığın senaryo, çekim planı, sahne kodu, ses ve render sırasını izle. Yeni bir proje için aşağıdaki komutlardan birini kullan.
+Gündüz hem sunucu hem dış sestir. Açılışta, sorunun yön değiştirdiği ara sahnelerde ve sonuçta kendi ofisinde görünür. Hikâye sahnelerinde kamera olaya döner. İnsanlar anlatılan işi yapar. Bir karakterin konuşması yalnızca senaryoda repliği varsa açılır.
+
+## Yeni proje
 
 ```sh
-npm run new-short -- deniz-ofis 45 --style realistic_3d
-npm run from-spec -- --spec proje.json --slug deniz-json
+npm run new-short -- hikayem 27 --style realistic_3d
+npm run from-spec -- --spec proje.json --slug hikayem-json
 ```
 
-## Sahne ve karakter
+İlk komut örnek dişli hikâyesinin süresini verilen saniyeye uyarlar. Yeni konuyu hazırlarken `scene.js` içindeki `realisticStory(...)` çağrısını kendi sahne dizinle değiştir. [Örnek plan](../../../../engine/realisticStory.js) sırayla Gündüz'ü, ustayı, iki çarkı, Gündüz'ün çözümünü ve üç çarkın hareketini gösterir. `new-short` mevcut projelerin elle yazılmış sahne dosyalarını korur.
 
-Hem `CinemaDirector` hem `createCinemaEnvironment` için `style: 'realistic_3d'` gönder. Karakteri `createCatalogObject` ile `char_deniz` olarak oluştur, kökünü sahneye ekle ve her karede `updateManagedObjectAnimation(karakter, t, ortam.environmentId)` çağır. `director.prepare()` model ve dokuların yüklenmesini bekler. Yeni sahnelerde karakteri yeniden oluştur. Pozlar bağımsızdır.
+## Oyuncular ve ara sahneler
 
-Üç Gündüz ofisinde, podcast stüdyosunda ve kafede Deniz oturur. Konumu `[0,0,-1.19]` olarak ayarla. Diğer ortamlarda ayakta anlatım için `[0,0,0]` ile başla. Yakın çekimde göz yüksekliği otururken yaklaşık 1,34 m, ayaktayken 1,72 m olur. `speaking` zamana bağlı çene hareketini denetler. Fonem analizi yapılmaz.
-
-`gesture` için `explain`, `open_hands`, `point_screen`, `wave`, `chin_think`, `panic_head`, `desk_lean`, `thumbs_up`, `hold_pen` ve `hold_phone` kullanabilirsin. Bakışı `lookYaw` ve `lookPitch` ile radyan cinsinden ayarla. Mimikler için örneğin `default`, `happy`, `sad`, `thinking` ve `surprised` seç. Gündüz’e özgü çizgi simgeler Deniz’de gösterilmez.
+- `role: "narrator"` planında `char_gunduz` eksikse oynatıcı onu ekler. Gündüz’ün standart stüdyosu, ışıkları, ifade dokuları, jestleri ve 3B modeli korunur. Mevcut bir Gündüz nesnesinin konumu ve ayarları aynen kullanılır.
+- `role: "story"` planında oyuncuları ve nesneleri senaryo belirler. İnsan karakter için `char_deniz`, günlük giysi için `outfit: "casual"`, iş önlüğü için `outfit: "artisan"` kullan. `shirtColor` gömlek rengini belirler. `poseMode` seçenekleri `standing`, `seated` ve `walk`. Yürüme döngüsünde konumu sahne kodundaki rotaya göre güncelle.
+- Rol belirtilmezse mevcut Gündüz nesnesi anlatıcı planını belirler. Karakter kimlikleri otomatik olarak başka bir karaktere çevrilmez. Yalnızca nesne veya mekân gösteren planlar boş bırakılabilir.
+- Kamera hareketi, altyazı, ses ve render için diğer tarzlardaki `StudioProjectPlayer`, `CinemaDirector` ve `SceneFactory` akışını kullan. İsteğe bağlı `narrationLevel(t)` fonksiyonu, proje zamanında 0 ile 1 arasında ağız açıklığı döndürür. Doğrudan JS ile çalışırken Gündüz dokularını önceden yükle ve Gündüz planına `role: 'narrator'` ver.
 
 ## JSON örneği
 
 ```json
 {
-  "name": "deniz-json",
   "style": "realistic_3d",
-  "scenes": [{
-    "environment": "gunduz_daylight_creator",
-    "duration": 4,
-    "objects": [{
-      "id": "sunucu",
-      "catalogId": "char_deniz",
-      "params": { "speaking": true, "gesture": "explain", "expression": "happy" }
-    }]
-  }]
+  "scenes": [
+    {"role":"narrator","duration":3,"environment":"gunduz_studio_clean"},
+    {
+      "role":"story","duration":5,"environment":"realistic_workshop",
+      "objects":[
+        {"catalogId":"char_deniz","params":{"gesture":"operate","outfit":"artisan","speaking":false}},
+        {"catalogId":"prop_gear_train","position":[0,1.174,0.46]}
+      ]
+    },
+    {"role":"narrator","duration":2,"objects":[
+      {"catalogId":"char_gunduz","params":{"speaking":true,"expression":"idea","gesture":"chin_think"}}
+    ]}
+  ]
 }
 ```
 
-Bu tarzda mevcut JSON dosyalarındaki `char_gunduz` girdileri de Deniz olarak oynatılır. Kaynak dosya değişmez. Diğer karakter seçimleri ve sahneye özel `cinema` ayarları korunur.
+## Sahneye özel animasyon
 
-## Yeni mekân
+Yeni ortamı senaryoya göre kur. Nesnelerin boyutlarını metre cinsinden ayarla. El teması, yüzey gölgeleri ve kameranın baktığı noktayı örnek karelerde kontrol et. Mekanizmanın ayrıntı çekimlerinde gerekirse `disableFramingGuard: true` ile karakter kadraj korumasını yalnızca o planda kapat.
 
-Senaryodaki mekân için uygun ortamı temel al. Duvar, mobilya ve nesneleri sahne kodunda ölçülü yerleştir. Malzemeleri `createPbrMaterial` ile hazırla. Kadraj ve ışığı senaryoya göre düzenle. Örnek atölye, hangara çalışma tezgâhı, aletler ve yerel ışık ekler. Yeni bir motor veya metinden otomatik sahne üreten hizmet gerekmez.
+Atölyede `operate` hareketi ile `prop_gear_train` aynı zaman çizelgesini paylaşır. Aynı eylemi birkaç çekime bölerken ikisine de aynı `timeOffset` ve `timeScale` değerlerini ver. Mekanizma ilk 5,2 saniyede ters yönlü döner. Ardından büyük çarklar ayrılır, usta üçüncü çarkı takar ve 10,98 saniyeden sonra iki dış çark aynı yöne döner.
 
 ```sh
-npm run new-short -- deniz-atolye 4 --style realistic_3d
-npm run render -- --project projects/deniz-atolye --check --snapshot 0.8,3.0
+npm run new-short -- deniz-atolye 27 --style realistic_3d
+npm run render -- --project projects/deniz-atolye --check --snapshot 1,4,9,15,18,21,26
+node --test scripts/realistic-3d.test.mjs
 ```
-
-Mevcut projede `new-short` motoru ve dosyaları günceller. Elle yazılan `scene.js` korunur. Tarz değiştirirken bu dosyadaki tarz ve karakteri de güncelle.
 
 ## Yayınlarda kaynak gösterimi
 

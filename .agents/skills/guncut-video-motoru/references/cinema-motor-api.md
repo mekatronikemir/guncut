@@ -1,6 +1,6 @@
 # GünCut Sinema Motoru API Kılavuzu (`lib/engine/cinema/index.js`)
 
-Bu kılavuz, ajanların `projects/<slug>/scene.js` içinde GünCut'un tam sinema motorunu (AgX, HDRI, PBR, GTAO, Bokeh, Volumetrikler, 14 Ortam, 6 Sinema Renk Paketi, 5 Işık, Tüm Karakterler & Animasyonlar ve JSON Oynatıcı) doğrudan kodla kullanabilmesi içindir.
+Bu kılavuz, ajanların `projects/<slug>/scene.js` içinde GünCut'un tam sinema motorunu (AgX, HDRI, PBR, GTAO, Bokeh, Volumetrikler, 15 Ortam, 6 Sinema Renk Paketi, 5 Işık, Tüm Karakterler & Animasyonlar ve JSON Oynatıcı) doğrudan kodla kullanabilmesi içindir.
 
 ## 1. Temel İskelet (`CinemaDirector` + `SceneFactory`)
 
@@ -40,7 +40,7 @@ const director = new CinemaDirector({
 
 ---
 
-## 2. 14 Hazır 3B Ortam (`createCinemaEnvironment`)
+## 2. 15 Hazır 3B Ortam (`createCinemaEnvironment`)
 
 ```js
 const env = createCinemaEnvironment('cinema_podcast_studio', {
@@ -58,6 +58,7 @@ const env = createCinemaEnvironment('cinema_podcast_studio', {
 | `cinema_podcast_studio` | Dramatik Sinema Seti | Koyu akustik kumaş duvar, dikey amber/camgöbeği LED tüpler, vintage Edison aplikler, üst spot huzmesi |
 | `night_rain_street` | Dramatik Sinema Seti | Yansımalı ıslak asfalt, su birikintileri, neon tabelalar, sisli sokak lambası konileri, deterministik gece yağmuru |
 | `cinematic_library_cafe` | Dramatik Sinema Seti | Gerçek tuğla duvar, tavana kadar dolu 2 dev kitaplık, 3 sarkıt Edison ampulü, zümrüt yeşili kütüphane lambası, akşam penceresi |
+| `realistic_workshop` | Gerçekçi 3D | [Saatçi tezgâhı, çarklar ve oyuncu hareketleri](gercekci-3d.md) |
 | `empty_stage` | Serbest Stüdyo | Yansımalı koyu brüt beton zemin, yumuşak spot huzmesi, sıfırdan sahne kurulumu |
 | `cop_adam_office` | Çöp Adam | Konturlu ofis odası + pencere ışık huzmesi + toz zerrecikleri + HDRI |
 | `cop_adam_war_room` | Çöp Adam | Dramatik sıcak spot huzmeli hikâye odası |

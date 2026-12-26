@@ -1,0 +1,6 @@
+Bu iki dişliyi aynı yöne döndürebilir misin?
+Usta soldaki çarkı sağa çeviriyor. Ötekiyse sola dönüyor.
+Peki, araya bir çark daha koyarsak?
+Usta önce çarkları ayırıyor. Sonra küçük dişliyi tam ortaya yerleştiriyor.
+Şimdi dikkatle bak. Ortadaki çark yönü bir kez daha tersine çeviriyor.
+Ve iki büyük çark, artık aynı yöne dönüyor!

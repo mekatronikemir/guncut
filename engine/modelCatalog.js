@@ -105,6 +105,14 @@ const ENVIRONMENT_PRESETS = [
     defaultCamLook: [0, 1.35, -0.8]
   },
   {
+    id: "realistic_workshop",
+    name: "Saatçi Atölyesi",
+    styleTag: "Gerçekçi 3D",
+    description: "Ceviz tezgâh, pirinç aletler ve mekanik saat atölyesi",
+    defaultCamPos: [0.3,1.55,2.4],
+    defaultCamLook: [0,1.34,0.2]
+  },
+  {
     id: "empty_stage",
     name: "Karanl\u0131k Sinema St\xFCdyosu (Sonsuz Fon)",
     styleTag: "Serbest",
@@ -121,9 +129,9 @@ const CORE_CATALOG = [
     kind: "character",
     group: "Karakterler (Mevcut Motor)",
     sourceBadge: "3D",
-    description: "Konuşma, bakış, mimikler, oturma ve ayakta anlatım.",
-    defaultPosition: [0, 0, -1.19],
-    defaultParams: { expression: "default", speaking: true, gesture: "explain" }
+    description: "Hikâye oyuncusu. Yürüme, oturma, el hareketleri ve iş önlüğü seçeneği.",
+    defaultPosition: [0, 0, 0],
+    defaultParams: { expression: "default", speaking: false, gesture: "idle", outfit: "casual" }
   },
   {
     id: "char_gunduz",
@@ -233,6 +241,16 @@ const CORE_CATALOG = [
     defaultParams: {}
   },
   // --- MEVCUT MOTOR NESNELERİ ---
+  {
+    id: "prop_gear_train",
+    name: "Dişli düzeneği",
+    kind: "prop",
+    group: "Gerçekçi 3D",
+    sourceBadge: "3D",
+    description: "İki ve üç çarklı, zamanla hareket eden dişli takımı",
+    defaultPosition: [0,1.174,0.46],
+    defaultParams: {timeOffset:0,timeScale:1}
+  },
   {
     id: "prop_desk",
     name: "\xC7al\u0131\u015Fma Masas\u0131 (\xC7\xF6p Adam)",

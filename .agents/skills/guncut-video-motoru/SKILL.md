@@ -4,7 +4,7 @@ description: >-
   GünCut Otonom 3B Sinema Video Motoru (c:\Users\User\Desktop\guncut-video-motoru).
   Video üreten yapay zekâ veya ücretli API kullanmadan; AgX sinema renk hattı, 4 HDRI, 10 gerçek fotoğraf PBR doku,
   GTAO, Bokeh alan derinliği, hacimsel ışık huzmeleri, yağmur/toz, 360° tam 3B heykel iskeletli Gündüz v4,
-  14 hazır 3B ortam, 14 Sculta 3B model + anlık Sculta WASM 3B modelleme, Çöp Adam / Roblox / Minecraft / Tarih
+  15 hazır 3B ortam, 14 Sculta 3B model + anlık Sculta WASM 3B modelleme, Çöp Adam / Roblox / Minecraft / Tarih
   karakter ve animasyonları, ücretsiz Edge TTS, stereo Foley/BGM ve -14 LUFS mastering ile tamamen kodla
   (HyperFrames + Three.js 0.187) otonom 1080×1920 @ 30fps Shorts/Reels/Sinema videoları üretir.
   Kullanıcı bir konu verip "güncut video motoruyla video yap", "sinema short yap", "gündüz 3B video üret",
@@ -27,7 +27,7 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 | Tarz (`--style`) | Görsel Dil | Motor & Altyazı |
 | :--- | :--- | :--- |
 | `cinema` *(varsayılan)* | AgX ton eşleme, 4 HDRI yansıma, 10 gerçek PBR doku, GTAO, Bokeh DOF, 6 sinema renk paketi, hacimsel ışık huzmeleri, 3B heykel Gündüz v4, 14 Sculta 3B model | `CinemaDirector` + `SceneFactory` + beyaz `76px` pop-in 1–2 kelime altyazı (`Y=%70.55`) |
-| `realistic_3d` | İnsan anlatıcı Deniz, doğal renkler ve 14 ortamın fiziksel malzemelerle kurulan sürümleri | Gündüz ile aynı üretim akışı. [Karakter, mekân ve lisans](references/gercekci-3d.md) |
+| `realistic_3d` | Gündüz ofiste anlatır. Hikâye sahnelerinde gerçekçi insan karakterler eylemi canlandırır. | Gündüz ile aynı üretim akışı. [Karakter, mekân ve lisans](references/gercekci-3d.md) |
 | `cop-adam` | Rick's Clips tarzı siyah mürekkep konturlu saf beyaz kafalı çöp adam (`StickmanRig`) + sinematik huzme/tozlu ofis/hangar/depo | `CinemaDirector` (veya `ShortDirector`) + `stickman.js`, `props.js`, `toon.js` |
 | `roblox` | Kontursuz parlak plastik blok karakter (`RobloxRig`), kafa üstü 3B sayaç/rozet, güneşli kasaba/oda | `roblox.js`, `roblox-props.js`, altın sarısı `#FFE81A` tek kelimelik pop-in altyazı |
 | `minecraft` | 16×16 `NearestFilter` keskin piksel voksel dünyası, `MinecraftRig`, `VillagerRig`, `IronGolemRig`, shader-mod altın güneş huzmesi | `minecraft.js`, `minecraft-props.js`, `minecraft-textures.js`, beyaz `80px` altyazı |
@@ -37,12 +37,13 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 
 ## Hazır Varlık Envanteri (Tek Komutla Gör: `npm run catalog`)
 
-- **14 Hazır 3B Ortam:**
+- **15 Hazır 3B Ortam:**
+  - Saatçi atölyesi `realistic_workshop` ve hareketli dişli düzeneği `prop_gear_train`
   - Sinema Gündüz Ofisleri (PBR): `gunduz_studio_clean`, `gunduz_night_exec`, `gunduz_daylight_creator`
   - Dramatik Sinema Setleri (PBR): `cinema_podcast_studio`, `night_rain_street` *(ıslak asfalt + neon + yağmur)*, `cinematic_library_cafe` *(tuğla + kitaplıklar + Edison)*, `empty_stage`
   - Klasik & Oyun Dünyaları (Sinema Huzmeli): `cop_adam_office`, `cop_adam_war_room`, `cop_adam_hangar`, `cop_adam_storage`, `roblox_town`, `roblox_room`, `minecraft_village`
 - **6 Hazır Sinema Renk Paketi (`cinema.look`):** `dramatic_film`, `noir_night`, `golden_cinema`, `clean_studio`, `natural_raw`, `stylized_cinema`
-- **7 Hazır 3B Karakter + 2.5B Tarih:** `char_gunduz` *(360° tam 3B heykel iskeletli Gündüz v4 — 9 ifade, 10 jest, lip-sync, salınan püskül, 3B ampul/kulaklık/?, el aksesuarları)*, `char_gunduz_sculta_glb`, `char_stickman`, `char_roblox`, `char_minecraft`, `char_villager`, `char_iron_golem`
+- **8 Hazır 3B Karakter + 2.5B Tarih:** `char_gunduz` *(360° tam 3B heykel iskeletli Gündüz v4 — 9 ifade, 10 jest, lip-sync, salınan püskül, 3B ampul/kulaklık/?, el aksesuarları)*, `char_deniz` *(hikâye oyuncusu)*, `char_gunduz_sculta_glb`, `char_stickman`, `char_roblox`, `char_minecraft`, `char_villager`, `char_iron_golem`
 - **5 Sinematik Işık Kaynağı:** `light_spot_beam`, `light_softbox`, `light_warm_lamp`, `light_point`, `light_rim`
 - **14 Hazır Sculta 3B `.glb` Modeli + Anlık Sculta WASM Üretici:** `sinema_kamerasi`, `yonetmen_klakesi`, `podcast_mikrofon_pro`, `altin_kupa`, `megafon`, `telefon_gimbal`, `fikir_ampulu_standi`, `kum_saati`, `mini_roket`, `altin_para_yigini`, `espresso_makinesi`, `kronometre`, `buyutecli_kitaplar`, `modern_masa_lambasi`
 - **9 GPU Sahne Geçişi:** `cut`, `cut_punch`, `dissolve`, `whip_left`, `whip_right`, `whip_up`, `zoom_in`, `zoom_out`, `flash`
@@ -53,7 +54,7 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 
 | Dosya | Ne Zaman Oku |
 | :--- | :--- |
-| [references/cinema-motor-api.md](./references/cinema-motor-api.md) | `CinemaDirector`, `SceneFactory`, `StudioProjectPlayer`, 14 ortam, 6 sinema renk paketi, 5 ışık, HDRI/PBR ve volumetrikler için |
+| [references/cinema-motor-api.md](./references/cinema-motor-api.md) | `CinemaDirector`, `SceneFactory`, `StudioProjectPlayer`, 15 ortam, 6 sinema renk paketi, 5 ışık, HDRI/PBR ve volumetrikler için |
 | [references/sculta-ve-katalog-api.md](./references/sculta-ve-katalog-api.md) | 14 hazır Sculta 3B modeli kullanırken veya `.sculta` koduyla sıfırdan yeni 3B `.glb` nesnesi üretirken |
 | [references/gunduz-studio-api.md](./references/gunduz-studio-api.md) | 3B heykel `GunduzRig` v4 ifadeleri, jestleri, aksesuarları ve 3 PBR Gündüz ofisi için |
 | [references/senaryo-formulu.md](./references/senaryo-formulu.md) | 5 perdeli 45–65 sn hikâye senaryosu, kanca, dönüş ve görsel espri planı yazarken |
@@ -70,6 +71,8 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 > Tüm komutları `c:\Users\User\Desktop\guncut-video-motoru` klasöründen çalıştır.
 
 ### 1. Senaryo ve Proje İskeleti
+
+**Gerçekçi 3D seçildiyse** [üretim kılavuzunu](references/gercekci-3d.md) izle. Gündüz kendi ofisinde açılışı yapar ve anlatıdaki dönüm noktalarında yeniden kadraja girer. Aradaki aksiyonu konunun gerektirdiği insanlarla, nesnelerle ve yakın planlarla canlandır. Gündüz seslendirmeyi aksiyon boyunca sürdürür. Örnek dişli hikâyesini yeni konuyla değiştir.
 ```powershell
 npm run catalog
 npm run new-short -- <proje-slug> 60 --style cinema

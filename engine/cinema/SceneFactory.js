@@ -15,6 +15,8 @@ import {
 } from './environments/cinematicSets.js';
 import { createWarmDeskLamp } from './environments/realisticProps.js';
 
+import { GearTrain } from './gearTrain.js';
+import { buildClockWorkshop } from './environments/clockWorkshop.js';
 import { DenizRig } from '../deniz.js';
 import { buildRealisticSet } from './environments/realisticSets.js';
 import { GunduzRig, preloadGunduzTextures } from '../gunduz.js';
@@ -163,7 +165,9 @@ export function createCinemaEnvironment(envId = 'gunduz_studio_clean', opts = {}
   };
 
   const realisticSet = opts.style === 'realistic_3d' && buildRealisticSet(envId);
-  if (realisticSet) {
+  if (envId === 'realistic_workshop') {
+    applyBuilt(buildClockWorkshop());
+  } else if (realisticSet) {
     applyBuilt(realisticSet);
   } else if (
     envId === 'gunduz_studio_clean' ||
@@ -348,8 +352,13 @@ export function createCatalogObject(objSpec, { hideGizmos = true } = {}) {
   let built = null;
 
   switch (catalogId) {
+    case 'prop_gear_train': {
+      const rig = new GearTrain();
+      built = { root: rig.root, rig };
+      break;
+    }
     case 'char_deniz': {
-      const rig = new DenizRig();
+      const rig = new DenizRig(p);
       built = { root: rig.root, rig };
       break;
     }
@@ -569,7 +578,12 @@ export function updateManagedObjectAnimation(managed, localTime, environmentId =
   const p = data.params || {};
   const catalogId = data.catalogId || data.id;
 
-  if ((catalogId === 'char_gunduz' || catalogId === 'char_deniz') && rig) {
+  if (catalogId === 'prop_gear_train' || catalogId === 'char_deniz') {
+    localTime = localTime * Number(p.timeScale ?? 1) + Number(p.timeOffset ?? 0);
+  }
+  if (catalogId === 'prop_gear_train' && rig) {
+    rig.update(localTime);
+  } else if ((catalogId === 'char_gunduz' || catalogId === 'char_deniz') && rig) {
     let targetExpr = String(p.expression || 'default');
     if (p.lightbulb && targetExpr === 'default') targetExpr = 'idea';
     if (p.questionMark && targetExpr === 'default') targetExpr = 'thinking';
@@ -588,7 +602,9 @@ export function updateManagedObjectAnimation(managed, localTime, environmentId =
       environmentId === 'cinematic_library_cafe';
     rig.applySeatedNarrator(localTime, {
       speaking: Boolean(p.speaking),
-      gesture: String(p.gesture || 'explain'),
+      poseMode: p.poseMode,
+      mouthOpen: p.mouthOpen ?? null,
+      gesture: String(p.gesture || (catalogId === 'char_deniz' ? 'idle' : 'explain')),
       energy: Number(p.energy ?? 1.0),
       lookYaw: Number(p.lookYaw || 0),
       lookPitch: Number(p.lookPitch || 0),
