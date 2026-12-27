@@ -205,7 +205,8 @@ function getOrBuildSculptFaceMaterial(cacheKey, exprImg, defaultImg, fileName) {
     eCtx.fillRect(0, 0, RW, RH);
     for (const ex of [0.395, 0.605]) {
       const eg = eCtx.createRadialGradient(ex * 256, 0.455 * RH, 2, ex * 256, 0.455 * RH, 16);
-      eg.addColorStop(0, "#ffe89c");
+      eg.addColorStop(0.45, "#000000");
+      eg.addColorStop(0.72, "#ffe89c");
       eg.addColorStop(1, "#000000");
       eCtx.fillStyle = eg;
       eCtx.beginPath();
@@ -249,7 +250,7 @@ function getOrBuildSculptFaceMaterial(cacheKey, exprImg, defaultImg, fileName) {
     envMapIntensity: 0.75,
     emissiveMap: emissiveMap || albedoTex,
     emissive: new THREE.Color(16777215),
-    emissiveIntensity: isGlowEyes ? 1.4 : 0.075
+    emissiveIntensity: isGlowEyes ? 0.22 : 0.075
   });
   const pack = { material, hasGlowEyes: isGlowEyes };
   _facePackCache.set(cacheKey, pack);
@@ -693,14 +694,15 @@ function createSculptMouthOverlay(headGeo) {
 }
 function create3DHeadAccessories() {
   const ideaBulb = new THREE.Group();
-  ideaBulb.position.set(0, 2.26, 0.16);
+  ideaBulb.position.set(0, 2.46, 0.14);
+  ideaBulb.scale.setScalar(0.82);
   const screwMat = new THREE.MeshStandardMaterial({ color: 11581636, metalness: 0.88, roughness: 0.25 });
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.068, 0.13, 20), screwMat);
   base.position.y = -0.17;
   const glassMat = new THREE.MeshPhysicalMaterial({
     color: 16770170,
     emissive: 16762941,
-    emissiveIntensity: 2.3,
+    emissiveIntensity: 1.45,
     roughness: 0.14,
     clearcoat: 1,
     transparent: true,
@@ -733,18 +735,18 @@ function create3DHeadAccessories() {
     roughness: 0.2
   });
   const archCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.74, 1.12, 0.02),
-    new THREE.Vector3(-0.68, 1.48, 0.02),
-    new THREE.Vector3(0, 1.62, 0.02),
-    new THREE.Vector3(0.68, 1.48, 0.02),
-    new THREE.Vector3(0.74, 1.12, 0.02)
+    new THREE.Vector3(-0.88, 1.06, 0.02),
+    new THREE.Vector3(-0.78, 1.54, 0.02),
+    new THREE.Vector3(0, 1.72, 0.02),
+    new THREE.Vector3(0.78, 1.54, 0.02),
+    new THREE.Vector3(0.88, 1.06, 0.02)
   ]);
   const band = new THREE.Mesh(new THREE.TubeGeometry(archCurve, 28, 0.048, 12, false), bandMat);
   band.castShadow = true;
   headphones.add(band);
   for (const s of [-1, 1]) {
     const cup = new THREE.Group();
-    cup.position.set(s * 0.73, 1.12, 0.03);
+    cup.position.set(s * 0.86, 1.06, 0.03);
     cup.rotation.z = s * 0.1;
     const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.11, 24), bandMat);
     shell.rotation.z = Math.PI / 2;
@@ -760,7 +762,7 @@ function create3DHeadAccessories() {
   }
   headphones.visible = false;
   const questionMark = new THREE.Group();
-  questionMark.position.set(-0.78, 1.98, 0.18);
+  questionMark.position.set(-0.56, 1.88, 0.22);
   const qMat = new THREE.MeshPhysicalMaterial({
     color: 16765286,
     emissive: 16758531,

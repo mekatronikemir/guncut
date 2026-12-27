@@ -8,7 +8,7 @@ export const STYLE_PRESETS = {
     id: 'cinema',
     label: 'GünCut Sinema 3B (AgX + HDRI + PBR)',
     description:
-      'AgX ton eşleme, çevrimdışı HDRI/PBR dokular, GTAO, Bokeh alan derinliği, hacimsel ışık huzmeleri, 3B heykel Gündüz v4 ve temiz sinematik 1–2 kelimelik altyazı.',
+      'AgX ton eşleme, çevrimdışı HDRI/PBR dokular, GTAO, Bokeh alan derinliği, hacimsel ışık huzmeleri, 3B heykel Gündüz v4 ve aktif kelimeyi vurgulayan 2–3 kelimelik altyazı.',
     director: {
       bloomStrength: 0.24,
       vignetteStrength: 0.30,
@@ -22,7 +22,7 @@ export const STYLE_PRESETS = {
       backgroundColor: '#0d1119',
     },
     captions: {
-      topPercent: 70.55,
+      topPercent: 74, activeWord:true, highlightColor:'#FFD43B',
       fontSizePx: 76,
       strokePx: 17,
       color: '#FFFFFF',

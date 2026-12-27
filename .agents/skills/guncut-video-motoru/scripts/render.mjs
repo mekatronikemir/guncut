@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/render.mjs — Windows/Mac/Linux uyumlu tek komutlu HyperFrames check + snapshot + render + master + diagnose orkestratörü
+import {validateRealisticProject} from '../../../../engine/realisticStory.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -42,7 +43,7 @@ if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
 // Windows ffprobe-static yolunu otomatik ayarla
 const env = { ...process.env };
 const winFfprobe = path.join(repoRoot, 'node_modules', 'ffprobe-static', 'bin', 'win32', 'x64', 'ffprobe.exe');
-if (!env.HYPERFRAMES_FFPROBE_PATH && fs.existsSync(winFfprobe)) {
+if (process.platform==='win32' && !env.HYPERFRAMES_FFPROBE_PATH && fs.existsSync(winFfprobe)) {
   env.HYPERFRAMES_FFPROBE_PATH = winFfprobe;
 }
 
@@ -67,7 +68,14 @@ const run = (cmd, cmdArgs, cwd = projectDir) => {
 };
 
 const doCheck = args.check || args.render || args.snapshot || (!args.master && !args.diagnose);
+const specFile=path.join(projectDir,'spec.json');
+const spec=fs.existsSync(specFile)?JSON.parse(fs.readFileSync(specFile,'utf8')):null;
 if (doCheck) {
+  if(spec){
+    const {errors,warnings}=validateRealisticProject(spec);
+    warnings.forEach(msg=>console.warn('WARN',msg));
+    if(errors.length)throw Error(errors.join(' '));
+  }
   run(npxCmd, ['hyperframes', 'check', '--json'], projectDir);
 }
 
@@ -75,7 +83,14 @@ if (args.snapshot) {
   const times = typeof args.snapshot === 'string' ? args.snapshot : '0.8,3.0,6.0';
   const outDir = path.join(projectDir, 'snap-check');
   fs.mkdirSync(outDir, { recursive: true });
+  const before=Date.now();
   run(npxCmd, ['hyperframes', 'snapshot', '--at', times, '--output', outDir], projectDir);
+  if(spec?.style==='realistic_3d'){
+    const frames=fs.readdirSync(outDir).filter(f=>/\.(png|jpg|jpeg|webp)$/i.test(f))
+      .map(f=>path.join(outDir,f)).filter(f=>fs.statSync(f).mtimeMs>=before-1);
+    if(!frames.length)throw Error('Snapshot bulunamadı');
+    run('python',[path.join(__dirname,'diagnose.py'),'--snapshots',...frames],repoRoot);
+  }
 }
 
 const rawMp4 = path.join(projectDir, 'out-raw.mp4');

@@ -37,8 +37,13 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 
 ## Hazır Varlık Envanteri (Tek Komutla Gör: `npm run catalog`)
 
-- **15 Hazır 3B Ortam:**
+**Gerçekçi 3D storyboard kuralı**
+
+Her cümleyi önce Gündüz anlatımına veya ilgili fiziksel eyleme eşle. Ofiste aç ve kapat. Eksik aleti `sculta-build` ile üret, `attachProps` ile bağla, hazır eylem veya `custom_ik` ile oynat. İlgisiz gece yürüyüşü veya boş masa ile süre doldurma.
+
+- **20 Hazır 3B Ortam**
   - Saatçi atölyesi `realistic_workshop` ve hareketli dişli düzeneği `prop_gear_train`
+  - Konulu setler `realistic_carpentry_shop`, `realistic_cafe_1927`, `realistic_study_room`, `realistic_kitchen`, `realistic_custom_stage`
   - Sinema Gündüz Ofisleri (PBR): `gunduz_studio_clean`, `gunduz_night_exec`, `gunduz_daylight_creator`
   - Dramatik Sinema Setleri (PBR): `cinema_podcast_studio`, `night_rain_street` *(ıslak asfalt + neon + yağmur)*, `cinematic_library_cafe` *(tuğla + kitaplıklar + Edison)*, `empty_stage`
   - Klasik & Oyun Dünyaları (Sinema Huzmeli): `cop_adam_office`, `cop_adam_war_room`, `cop_adam_hangar`, `cop_adam_storage`, `roblox_town`, `roblox_room`, `minecraft_village`

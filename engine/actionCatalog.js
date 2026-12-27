@@ -1,0 +1,25 @@
+export const stages = {
+  realistic_carpentry_shop: 'Marangoz atölyesi',
+  realistic_cafe_1927: '1927 kafesi',
+  realistic_study_room: 'Çalışma odası',
+  realistic_kitchen: 'Mutfak',
+  realistic_custom_stage: 'Özel set',
+};
+export const props = {
+  tool_handsaw: 'Testere',
+  tool_hammer: 'Çekiç',
+  tool_wood_plane: 'Rende',
+  tool_pen: 'Kalem',
+  tool_ruler: 'Cetvel',
+  prop_wood_plank: 'Mengeneli kereste',
+  prop_wood_plank_hold: 'Tahta',
+  fx_sawdust: 'Talaş',
+  prop_serving_tray: 'Servis tepsisi',
+  prop_cafe_table_set: 'Kafe masası',
+  prop_notepad_pen: 'Sipariş defteri',
+  prop_study_desk_kit: 'Çalışma takımı',
+  prop_cup: 'Fincan',
+  prop_pitcher: 'Sütlük',
+  prop_smartphone: 'Telefon',
+  prop_book: 'Kitap',
+};

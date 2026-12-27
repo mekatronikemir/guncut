@@ -1,0 +1,4 @@
+Düz bir kesim için ilk adım ne?
+Tahtayı mengeneye sabitle ve testereyi çizgi boyunca hareket ettir.
+Çiviyi kısa darbelerle çak.
+Unutma, önce tahtayı sabitle.

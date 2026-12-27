@@ -5,6 +5,7 @@
 
 import * as THREE from '../three.module.js';
 import { createCanvasTexture } from './toon.js';
+import { fitScreen } from './cinema/screenFraming.js';
 import { applyCameraTrack } from './camera.js';
 import { GunduzRig } from './gunduz.js';
 
@@ -175,6 +176,7 @@ function createMinimalLaptop() {
     new THREE.MeshBasicMaterial({ map: tex })
   );
   screen.position.set(0, 0.192, 0.011);
+  screen.name = 'studioScreen';
   lidGroup.add(screen);
   g.add(lidGroup);
 
@@ -727,8 +729,9 @@ export function createGunduzStudioSet(opts = {}) {
 
   // MASA OBJESİ 2: İnce Alüminyum Stüdyo Laptopu (sağ-ön, 9:16 kadrajda ekran net okunaklı)
   const laptopObj = createMinimalLaptop();
-  laptopObj.position.set(0.62, deskH, deskZ + 0.04);
-  laptopObj.rotation.y = -0.58;
+  laptopObj.position.set(0.44, deskH, deskZ + 0.14);
+  laptopObj.rotation.y = -0.38;
+  laptopObj.scale.setScalar(0.86);
   laptopObj.userData.setMonitor(monitor);
   scene.add(laptopObj);
 
@@ -794,7 +797,7 @@ export function createGunduzStudioSet(opts = {}) {
     } = state;
 
     // İfade seçimi (hem doğrudan expression hem aksesuar bayraklarıyla uyumlu!)
-    let targetExpr = expression;
+    let targetExpr = expression === 'victory' && t % 3.8 > 0.65 ? 'default' : expression;
     if (lightbulb && targetExpr === 'default') targetExpr = 'idea';
     if (questionMark && targetExpr === 'default') targetExpr = 'thinking';
     if (headphones && targetExpr === 'default') targetExpr = 'focused';
@@ -826,12 +829,17 @@ export function createGunduzStudioSet(opts = {}) {
     const dur = camOpts.duration || 3.2;
     const fn = GUNDUZ_CAMERAS[presetName] || GUNDUZ_CAMERAS.hero_talk;
     const keyframes = fn(dur);
-    return applyCameraTrack(camera, keyframes, localT, {
+    const pose = applyCameraTrack(camera, keyframes, localT, {
       drift: 0.022,
       seed: camOpts.seed ?? 1,
       impulses: camOpts.impulses || null,
       ...camOpts,
     });
+    const screen = laptopObj.getObjectByName('studioScreen');
+    screen.updateWorldMatrix(true, false);
+    camera.updateMatrixWorld(true);
+    fitScreen(screen, camera);
+    return pose;
   }
 
   return {

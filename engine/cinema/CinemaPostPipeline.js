@@ -112,7 +112,7 @@ const CinemaGradeShader = {
         // Odak b\xF6lgesi: karakterin y\xFCz\xFCn\xFC/g\xF6vdesini keskin tutan g\xFCvenli odak aral\u0131\u011F\u0131
         float relDist = abs(depth - uFocusDist) / max(uFocusDist * 0.65, 0.85);
         // \xD6n plandaki objeler hafif, arka plan ise sinematik olarak daha belirgin bulan\u0131kla\u015F\u0131r
-        float coc = smoothstep(0.24, 1.35, relDist) * uDofStrength;
+        float coc = abs(depth - uFocusDist) < 0.35 ? 0.0 : smoothstep(0.24, 1.35, relDist) * uDofStrength;
         // Arka plan derinliklerinde bokeh daha kremsi
         if (depth > uFocusDist * 1.15) {
           coc *= 1.25;
@@ -134,7 +134,7 @@ const CinemaGradeShader = {
             vec2 sUv = clamp(vUv + off, 0.002, 0.998);
             float sDepth = getLinearDepth(sUv);
             // Keskin \xF6n plandaki \xF6znenin arka plana s\u0131zmas\u0131n\u0131 \xF6nle
-            float fgGuard = (sDepth < uFocusDist * 0.92 && depth > uFocusDist * 1.08) ? 0.15 : 1.0;
+            float fgGuard = 1.0 - smoothstep(0.25, 1.2, depth - sDepth);
             vec3 sCol = texture2D(tDiffuse, sUv).rgb;
             // Parlak bokeh noktalar\u0131na hafif vurgu
             float hiBoost = 1.0 + smoothstep(0.85, 2.2, max(sCol.r, max(sCol.g, sCol.b))) * 0.45;
@@ -329,7 +329,7 @@ class CinemaPostPipeline {
       new THREE.Vector2(this.width, this.height),
       0.34,
       0.52,
-      0.92
+      0.96
     );
     this.composer.addPass(this.bloomPass);
     this.gradePass = new CinemaGradePass(CinemaGradeShader);
@@ -423,7 +423,7 @@ class CinemaPostPipeline {
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = settings.exposure;
     this.bloomPass.strength = settings.bloomStrength;
-    this.bloomPass.threshold = preset.bloomThreshold;
+    this.bloomPass.threshold = Math.max(0.96, preset.bloomThreshold ?? 0.96);
     this.bloomPass.radius = 0.36;
     const u = this.gradePass.uniforms;
     u.uCameraNear.value = this.camera.near;

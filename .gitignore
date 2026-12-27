@@ -17,3 +17,4 @@ projects/*/assets/voice.mp3
 .DS_Store
 Thumbs.db
 *.log
+projects/*/assets/voice_envelope.json

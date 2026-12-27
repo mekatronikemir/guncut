@@ -318,8 +318,9 @@ function buildGunduzCinemaOffice(presetId, monitorCfg) {
   mic.position.set(-0.66, deskH, deskZ + 0.18);
   group.add(mic);
   const laptop = createCinemaLaptop();
-  laptop.position.set(0.64, deskH, deskZ + 0.04);
-  laptop.rotation.y = -0.56;
+  laptop.position.set(0.44, deskH, deskZ + 0.14);
+  laptop.rotation.y = -0.38;
+  laptop.scale.setScalar(0.86);
   if (monitorCfg) laptop.userData.setMonitor(monitorCfg);
   group.add(laptop);
   const mug = createCeramicMug(1783389);

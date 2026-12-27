@@ -1,6 +1,6 @@
 // Deniz uses the same absolute-time controls as GunduzRig. Each shot owns its pose.
 import * as T from '../three.module.js';
-import { gearPose } from './cinema/gearTrain.js';
+import { actionPose } from './humanActions.js';
 import { GLTFLoader } from './vendor/three-addons.js';
 import { resolveAssetUrl } from './cinema/assetPaths.js';
 import { createPbrMaterial } from './cinema/pbrTextures.js';
@@ -156,9 +156,9 @@ function grain(leather) {
 }
 
 // Cloth, stitching and rivets are attached to the torso rather than the scene.
-function addWorkApron(body) {
+function addWorkApron(body,color) {
   const hide = createPbrMaterial('dark_leather', {
-    useDiffuseMap:false, color:0x773c21, repeat:[2,2], normalScale:0.55, roughness:0.72,
+    useDiffuseMap:false, color:color??0x773c21, repeat:[2,2], normalScale:0.55, roughness:0.72,
   });
   hide.side=T.DoubleSide;
   hide.map=grain(true);
@@ -206,19 +206,20 @@ function addWorkApron(body) {
   }
 }
 
-export class DenizRig {
-  constructor({outfit, shirtColor} = {}) {
+export class HumanActorRig {
+  constructor({actorPreset, outfit=actorPreset, shirtColor, appearance:a={}} = {}) {
     this.root = new T.Group();
+    this.root.scale.setScalar(a.heightScale ?? 1);
     this.root.userData.rcRig = this;
     this.body = add(this.root, new T.Group());
     this.head = add(this.body, new T.Group(), 0, 0.69, 0.035);
     const artisan = outfit === "artisan";
     const cloth = createPbrMaterial('woven_fabric', {
-      repeat: [4, 3], useDiffuseMap: false, color: shirtColor || (artisan ? 0x364e5c : 0x203538), sheen: 0.17, normalScale: 0.7,
+      repeat: [4, 3], useDiffuseMap: false, color: a.shirtColor || shirtColor || ({waiter:0xfff8ea,chef:0xffffff,lab:0xf9ffff,office:0x98b3ce,student:0x415e88})[outfit] || (artisan ? 0x364e5c : 0x203538), sheen: 0.17, normalScale: 0.7,
     });
     cloth.map=grain(false);
-    const trim = solid(0x142d32), pants = solid(0x22282f);
-    const skin = new T.MeshPhysicalMaterial({color:0xc59076,roughness:0.57,sheen:0.08});
+    const trim = solid(0x142d32), pants = solid(a.pantsColor??0x22282f);
+    const skin = new T.MeshPhysicalMaterial({color:a.skinTone??0xc1998c,roughness:0.57,sheen:0.08});
     const nail = solid(0xd9ab99);
     loft(this.body, cloth, [
       [-0.085, 0.18, 0.129], [-0.043, 0.179, 0.127], [0, 0.187, 0.134], [0.07, 0.166, 0.123],
@@ -229,11 +230,30 @@ export class DenizRig {
     loft(this.body, trim, [[0.59,0.106,0.099],[0.664,0.087,0.086],[0.667,0.068,0.072]]);
     mesh(this.body, new T.CylinderGeometry(0.062,0.075,0.146,36),skin,0,0.69,0.01);
     loft(this.body,trim,[[-0.087,0.183,0.131],[-0.055,0.184,0.132]]);
+    this.pelvis = loft(this.body,pants,[[-0.17,0,0],[-0.15,0.14,0.105],[-0.10,0.181,0.133],[-0.06,0.178,0.128]]);
+    this.pelvis.name = 'pelvis';
     const zip = mesh(this.body, new T.BoxGeometry(0.012,0.224,0.006),trim,0,0.535,0.121);
     zip.rotation.x = -0.26;
     mesh(this.body, new T.BoxGeometry(0.012,0.025,0.005),solid(0xc5a16a,0.25),0,0.615,0.106);
-    if (artisan) addWorkApron(this.body);
+    if (artisan) addWorkApron(this.body,a.apronColor);
+    if (outfit==='waiter'||outfit==='office') {
+      loft(this.body,solid(0x191921),[[0,.194,.146],[.22,.19,.146],[.44,.218,.164],[.54,.216,.139],[.6,.16,.105]]);
+      if(outfit==='waiter') {
+        for(const d of [-1,1]) oval(this.body,trim,d*.037,.581,.121,.043,.027,.018);
+        loft(this.body,solid(a.apronColor??0xfff5e3),[[-.21,.219,.189],[-.08,.211,.185],[.077,.20,.154]]);
+      } else mesh(this.body,new T.BoxGeometry(.054,.32,.016),solid(0x732436),0,.45,.155);
+    }
+    if(outfit==='student') {
+      oval(this.body,cloth,0,.566,-.095,.175,.111,.091);
+      for(const d of [-1,1]) mesh(this.body,new T.CylinderGeometry(.004,.004,.18),nail,d*.047,.521,.145);
+    }
+    if(outfit==='chef'||outfit==='lab') {
+      if(outfit==='lab') loft(this.body,cloth,[[-.23,.202,.157],[.14,.177,.131]]);
+      for(const d of outfit==='chef'?[-1,1]:[0]) for(let i=0;i<5;i++)
+        oval(this.body,trim,d*.072,.2+i*.078,.144,.009,.009,.009);
+    }
     const frames = solid(0x29221b, 0.32);
+    if(a.glasses!==false) {
     mesh(this.head, new T.BoxGeometry(0.4,0.044,0.044), frames,0,1.71,2.245);
     for (const side of [-1,1]) {
       const rim = mesh(this.head, new T.TorusGeometry(0.505,0.032,8,56),frames,side*0.68,1.61,2.16);
@@ -248,14 +268,15 @@ export class DenizRig {
       const temple = mesh(this.head,new T.BoxGeometry(0.055,0.081,1.89),frames,1.384*side,1.725,1.16);
       temple.rotation.y = -side*0.196;
     }
+    }
     this.legs = [];
     this.arms = [];
     this.eyes = [];
     this.head.scale.setScalar(0.054);
     this.root.userData.rigReady = loadHead().then(({ geo, map, hair }) => {
-      this.head.add(new T.LineSegments(hair,new T.LineBasicMaterial({ vertexColors: true })));
+      this.head.add(new T.LineSegments(hair,new T.LineBasicMaterial({color:a.hairColor??0xffffff, vertexColors: !a.hairColor })));
       this.face = mesh(this.head, geo, new T.MeshStandardMaterial({
-        map, vertexColors: true, roughness: 0.61, bumpMap: map, bumpScale: 0.002,
+        map, color:a.skinTone ? new T.Color(a.skinTone).multiplyScalar(1.9) : 0xffffff, vertexColors: true, roughness: 0.61, bumpMap: map, bumpScale: 0.002,
       }));
     });
     this.mouth = oval(this.head, solid(0x3c1716), 0,0.474,2.204,0.347,0.01,0.059);
@@ -288,7 +309,8 @@ export class DenizRig {
       for(let l=0;l<4;l++) mesh(shoe,new T.CapsuleGeometry(0.0028,0.065,3,6),solid(0x8f8674),0,0.052-l*0.002,0.009+l*0.015).rotation.z=PI/2;
       const joint = oval(this.body,pants,0,0,0,0.068,0.071,0.067);
       this.legs.push({ side, thigh, shin, shoe, joint });
-      const sleeve = loft(this.body, cloth, [[-0.19,0,0],[-0.16,0.047,0.046],[-0.09,0.069,0.065],[0,0.076,0.077],[0.5,0.071,0.072],[1.05,0.058,0.06]]);
+      oval(this.body,cloth,side*0.19,0.52,0,0.099,0.091,0.104).name = 'deltoid';
+      const sleeve = loft(this.body, cloth, [[-0.19,0,0],[-0.16,0.047,0.046],[-0.09,0.069,0.065],[0,0.087,0.091],[0.5,0.071,0.072],[1.05,0.058,0.06]]);
       const forearm = loft(this.body, cloth, [[-0.08,0.041,0.041],[0,0.062,0.064],[0.33,0.065,0.065],[0.74,0.05,0.052],[0.79,0.055,0.055],[0.84,0.047,0.047],[0.87,0.051,0.051],[0.9,0.043,0.046],[1,0.038,0.039]]);
       for (const y of [0.72,0.765,0.82,0.875]) {
         const crease = mesh(forearm,new T.TorusGeometry(0.053-(y-0.72)*0.036,0.0045,6,36),cloth,0,y,0);
@@ -319,6 +341,9 @@ export class DenizRig {
       const phone = mesh(hand,new T.BoxGeometry(0.076,0.155,0.012),pants,0,0.065,0.09);
       const pen = mesh(hand,new T.CylinderGeometry(0.005,0.004,0.145,12),trim,0,0.031,0.094);
       phone.visible = pen.visible = false;
+      const socket = add(hand,new T.Group(),0,0,.075);
+      socket.name = side<0?'rightHandSocket':'leftHandSocket';
+      this[socket.name]=socket;
       this.arms.push({ phone, pen, side, sleeve, forearm, elbow, hand, fingers, thumb });
     }
   }
@@ -334,10 +359,12 @@ export class DenizRig {
   setExpression(value) { this.expression = value; }
 
   applySeatedNarrator(t, p) {
-    const working = p.gesture === 'operate';
-    const walking = p.poseMode === 'walk';
-    const seated = !working && !walking && (p.poseMode === 'seated' || (p.poseMode !== 'standing' && p.deskTopY != null));
-    const machine = working ? gearPose(t) : null;
+    const action=p.action || (p.gesture==='operate'?'operate_gears':null);
+    const pose=actionPose(action,t,p.actionTarget);
+    const working=!!pose;
+    const walking = pose ? pose.walk : p.poseMode === 'walk';
+    const seated = pose ? pose.seated : !walking && (p.poseMode === 'seated' || (p.poseMode !== 'standing' && p.deskTopY != null));
+    this.body.position.z=pose?.advance??0;
     const step = t*5.7 + p.seed;
     const phase = t * 3.2 + p.seed;
     const beat = sin(phase) * p.energy;
@@ -345,12 +372,12 @@ export class DenizRig {
     const hip = seated ? 0.56 : 0.94;
     this.body.position.y = hip + (walking ? 0.023*Math.cos(2*step) : 0.002*sin(2*t));
     this.body.rotation.y = walking ? 0.061*sin(step) : working ? -0.045+0.056*sin(1.26*t) : 0;
-    this.body.rotation.x = working ? 0.073+0.028*cos(1.55*t) : 0;
+    this.body.rotation.x = pose?.lean??0;
     this.head.rotation.set(
-      p.lookPitch + (working ? 0.41+0.048*sin(t*1.2) : 0) + 0.024 * beat + (g === 'chin_think' ? 0.11 : 0),
-      p.lookYaw + (working ? 0.16*sin(t*1.67) : 0) + 0.055 * sin(phase * 0.42), 0.025 * cos(phase * 0.55)
+      p.lookPitch + (pose?.pitch??0) + 0.024 * beat + (g === 'chin_think' ? 0.11 : 0),
+      p.lookYaw + (pose?.yaw??0) + 0.055 * sin(phase * 0.42), 0.025 * cos(phase * 0.55)
     );
-    const speech = p.speaking ? 0.48 + 0.32 * sin(19*t) + 0.19 * sin(31*t) : 0;
+    const speech = p.speaking ? p.mouthOpen ?? 0.48 + 0.32 * sin(19*t) + 0.19 * sin(31*t) : 0;
     const surprise = ['surprised','shock','idea','panic'].includes(this.expression);
     const smile = ['happy','victory','smile'].includes(this.expression);
     const sad = this.expression === 'sad';
@@ -369,11 +396,11 @@ export class DenizRig {
       const knee = new V(0.115 * side, seated ? -0.038 : -0.43, seated ? 0.42 : 0.025);
       const ankle = new V(side * 0.13, 0.08 - hip, seated ? 0.38 : 0);
       if (walking) {
-        const swing=side*sin(step);
+        const swing=Number(walking)*side*sin(step);
         ankle.z=0.27*swing;
-        ankle.y+=0.11*Math.max(0,side*cos(step));
+        ankle.y+=Number(walking)*0.11*Math.max(0,side*cos(step));
         knee.z=0.13+0.135*swing;
-        knee.y+=0.062*Math.max(0,side*cos(step));
+        knee.y+=Number(walking)*0.062*Math.max(0,side*cos(step));
       }
       align(thigh,new V(0.085*side,0,0),knee);
       joint.position.copy(knee);
@@ -397,23 +424,33 @@ export class DenizRig {
       if (pen.visible) wrist.set(-0.11,0.35,0.39);
       if (point) wrist.set(-0.36,0.58,0.36);
       if (thumbUp) wrist.set(-0.17,0.49,0.31);
-      if (active && g === 'chin_think') wrist.set(-0.05,0.57,0.178);
+      if (!active && seated && g === 'chin_think') wrist.set(.19,.282,.36);
+      if (active && g === 'chin_think') wrist.set(-0.075,0.545,0.225);
       if (raised) {
         bend.set(side*0.32,0.49,0.16);
         wrist.set(side*(wave ? 0.3 + beat*0.054 : 0.145),0.73,0.14);
       }
       if (walking) wrist.set(side*0.22,0.025,-side*0.19*sin(step));
-      if (working) {
-        const center=machine.spacing;
-        const reach = side===1 ? machine.pickup : 0;
-        const angle=machine.left;
-        wrist.set(side*(center+0.104),0.288,0.262);
-        if (active) {
-          wrist.x+=0.057*cos(angle);
-          wrist.y+=0.061*sin(angle);
-        }
-        wrist.lerp(new V(0.066+machine.approach*0.272,0.32+machine.lift-0.13*machine.approach,0.352-0.13*machine.approach),reach);
-        wrist.applyEuler(new T.Euler(-this.body.rotation.x,-this.body.rotation.y,0,'YXZ'));
+      const socket=active?this.rightHandSocket:this.leftHandSocket;
+      const writing=active && ['study_write','waiter_write_order','carpentry_measure'].includes(action);
+      const carrying=active && action==='waiter_serve';
+      const mobile=active && action==='study_phone_distract';
+      socket.position.set(0,0,.075);
+      socket.rotation.set(0,0,0);
+      if(writing) socket.position.set(.047,-.009,.091);
+      if(carrying) socket.position.set(0,.032,.08);
+      if(mobile) {
+        // Grip the edge, keeping the palm behind the glass even at pickup.
+        socket.position.set(.063,-.012,.093);
+        socket.rotation.x=pose.tilt;
+      }
+      const gripRotation = new T.Quaternion();
+      if (pose) {
+        gripRotation.setFromEuler(new T.Euler(active&&!mobile?pose.tilt??0:0,0,active?pose.roll??0:0));
+        wrist.fromArray(active?pose.right:pose.left);
+        wrist.y-=this.body.position.y;
+        if(!pose.wrist) wrist.sub(socket.position.clone().applyQuaternion(gripRotation));
+        wrist.applyQuaternion(this.body.quaternion.clone().invert());
       }
       // Solve the elbow in the preferred bend plane instead of stretching
       // the upper arm as the hand moves. Relax the reach near the desk.
@@ -423,7 +460,7 @@ export class DenizRig {
       const pole = bend.clone().sub(shoulder).projectOnPlane(axis).normalize();
       const radius = Math.sqrt(Math.max(0,0.274 ** 2 - (reach/2) ** 2));
       bend.copy(shoulder).addScaledVector(axis,reach/2).addScaledVector(pole,radius);
-      if (seated) bend.y = Math.max(bend.y, p.deskTopY - hip + 0.064);
+      if (seated) bend.y = Math.max(bend.y, (p.actionTarget?.workSurface??p.deskTopY??.81) - hip + 0.064);
       align(sleeve,shoulder,bend);
       align(forearm,bend,wrist);
       elbow.position.copy(bend);
@@ -434,13 +471,16 @@ export class DenizRig {
       if (g === 'open_hands') hand.rotation.z = side * 2.48;
       if (working) hand.rotation.set(0.29,-side*0.74,side*0.18);
       if (walking) hand.rotation.set(1.48,0,side*0.16);
+      if(pose&&!pose.wrist) hand.quaternion.copy(this.body.quaternion).invert().multiply(gripRotation);
       fingers.forEach((f,i) => {
-        const closed = (working && i>0) || thumbUp || (point && i !== 0) || phone.visible || pen.visible;
-        const flat = wave || point || g === 'desk_lean';
-        f.rotation.x = closed ? 1.32 : flat ? 0.02 : 0.09 + i*0.065;
+        const closed = (working && !pose.typing && !carrying && (i>0||writing) && socket.children.length>0) || thumbUp || (point && i !== 0) || phone.visible || pen.visible;
+        const flat = carrying || wave || point || g === 'desk_lean';
+        f.rotation.x = pose?.typing ? .32+.21*sin(t*18+i*2+side) : closed ? 1.32 : flat ? 0.02 : 0.09 + i*0.065;
         f.userData.tip.rotation.x = closed ? 1.48 : flat ? 0.04 : 0.26 + 0.084*i;
       });
       thumb.rotation.x = thumbUp ? -1.4 : 0;
     }
   }
 }
+
+export { HumanActorRig as DenizRig };

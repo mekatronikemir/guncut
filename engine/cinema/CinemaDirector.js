@@ -1,3 +1,4 @@
+import { fitScreen } from './screenFraming.js';
 // engine/cinema/CinemaDirector.js — GünCut Otonom Sinema Yönetmeni (AgX + HDRI + GTAO + Bloom + Bokeh + SMAA + GPU Geçişler + Kadraj Koruyucu + HyperFrames Köprüsü)
 import * as THREE from '../../three.module.js';
 import { RectAreaLightUniformsLib } from '../vendor/three-addons.js';
@@ -283,6 +284,13 @@ export class CinemaDirector {
       camera.updateMatrixWorld(true);
     }
 
+    const screen = scene.getObjectByName("studioScreen");
+    if (screen && scene.userData.environmentId?.startsWith('gunduz_')) {
+      const corners = fitScreen(screen,camera);
+      if (!corners.every(p => Math.abs(p.x)<=.95 && Math.abs(p.y)<=.95 && Math.abs(p.z)<=1)) {
+        throw Error('Laptop ekranı güvenli alan dışında');
+      }
+    }
     return { camSaved, objRestores };
   }
 

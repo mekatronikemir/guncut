@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>zeigarnik-v2 — GünCut Sinema 3B</title>
+  <style>
+    @font-face {
+      font-family: 'RCBlack';
+      src: url('./assets/fonts/NotoSans-Black.ttf') format('truetype');
+      font-weight: 900;
+      font-style: normal;
+      font-display: block;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0d1119; }
+    #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="main" data-start="0" data-duration="32" data-width="1080" data-height="1920">
+    <!-- Seslendirme, BGM ve SFX <audio> etiketleri buraya eklenir -->
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["main"] = {
+      _t: 0,
+      _d: 32,
+      duration() { return this._d; },
+      time(t) { if (t === undefined) return this._t; this._t = t; if (window.__rcDirector) window.__rcDirector.renderAt(t); return this; },
+      seek(t) { return this.time(t); },
+      pause() { return this; },
+      progress(p) { return p === undefined ? this._t / this._d : this.time(p * this._d); }
+    };
+  </script>
+  <script type="module" src="./scene.js"></script>
+</body>
+</html>

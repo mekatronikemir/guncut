@@ -179,8 +179,8 @@ function createHandPropMesh(type) {
     );
     screen.position.z = 0.01;
     g.add(frame, screen);
-    g.rotation.set(-0.2, -0.18, 0.08);
-    g.position.set(0.01, 0.03, 0.04);
+    g.rotation.set(-0.1, -25 * Math.PI / 180, 0.04);
+    g.position.set(0.015, 0.055, 0.082);
   } else if (type === 'flashlight') {
     const tube = new THREE.Mesh(
       new THREE.CylinderGeometry(0.022, 0.018, 0.19, 14),
