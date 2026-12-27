@@ -27,7 +27,7 @@ const pbrTextures = fs.existsSync(pbrDir)
 const catalog = {
   engine: 'guncut-video-motoru',
   version: '2.0.0',
-  styles: ['cinema', 'realistic_3d', 'cop-adam', 'roblox', 'minecraft', 'tarih'],
+  styles: ['cinema', 'realistic_3d'],
   transitions: ['cut', 'cut_punch', 'dissolve', 'whip_left', 'whip_right', 'whip_up', 'zoom_in', 'zoom_out', 'flash'],
   qualityTiers: Object.keys(QUALITY_TIER_PROFILES),
   cinemaLooks: CINEMA_LOOK_LIST.map((l) => ({ id: l.id, label: l.label, description: l.description })),
@@ -52,12 +52,6 @@ const catalog = {
     gestures: ['explain', 'point_screen', 'open_hands', 'chin_think', 'desk_lean', 'thumbs_up', 'panic_head', 'hold_pen', 'hold_phone', 'wave'],
     handProps: ['none', 'pen', 'glow_pen', 'phone', 'flashlight'],
     accessories: ['lightbulb', 'headphones', 'questionMark'],
-  },
-  stickmanAnimations: {
-    outfits: ['suit', 'office_shirt', 'tshirt', 'hoodie', 'lab_coat', 'police', 'worker', 'toga', 'none'],
-    expressions: ['neutral', 'happy', 'big_smile', 'smug', 'angry', 'shocked', 'sad', 'deadpan', 'skeptical', 'cool', 'wink', 'worried'],
-    poses: ['idle', 'walk', 'seated'],
-    effects: ['angryPurple', 'steam', 'talking', 'glasses', 'mustache'],
   },
   props: MODEL_CATALOG.filter((c) => c.kind === 'prop').map((c) => ({
     id: c.id,

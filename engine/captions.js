@@ -1,6 +1,5 @@
-// engine/captions.js — Cok-Tarzli Deterministik Altyazi & Ust HUD Motoru (cop-adam | roblox)
-// - cop-adam (Rick's Clips): Y=%70.55, beyaz #FFFFFF, 76px, 17px siyah kontur, sifir animasyon (hard-swap)
-// - roblox: Y=%67.2, altin sarisi #FFE81A, 84px, 18px siyah kontur, 0.095 sn yayli deterministik pop-in
+// engine/captions.js — Deterministik Sinema Altyazı & Üst HUD Motoru
+// - cinema / realistic_3d: Y=%70.55, beyaz #FFFFFF, 76px, 17px siyah kontur, hafif pop-in
 
 export class CaptionOverlay {
   constructor(rootEl, cues = [], opts = {}) {
@@ -100,7 +99,7 @@ export class CaptionOverlay {
     this.wrap = wrap;
     this.textEl = textEl;
 
-    // Opsiyonel ust HUD rozeti (orn. Roblox "● SAVED 1/12" veya "● PUAN: 7.000.000")
+    // Opsiyonel üst HUD rozeti
     const hudWrap = document.createElement('div');
     hudWrap.id = 'rc-top-hud';
     hudWrap.setAttribute('data-layout-allow-safe-zone', 'true');
@@ -153,7 +152,7 @@ export class CaptionOverlay {
   }
 
   /**
-   * Roblox tarzindaki ust durum rozetini gosterir veya gizler (null verirseniz gizlenir).
+   * Üst durum rozetini gösterir veya gizler (null verirseniz gizlenir).
    */
   setTopHud(cfg) {
     if (!cfg || !cfg.text) {
@@ -182,7 +181,7 @@ export class CaptionOverlay {
 
     const activeStart = activeCue ? activeCue.start : -1;
 
-    // Tarihi hikaye tarzi: kelime-kelime kademeli acilan 1-2 satirlik buyuk harfli altyazi
+    // Kelime-kelime kademeli açılan altyazı modu
     if (this.progressive) {
       if (!activeCue) {
         if (this.lastRenderKey !== '') {
@@ -270,7 +269,7 @@ export class CaptionOverlay {
       this.textEl.style.visibility = 'visible';
     }
 
-    // Roblox tarzi deterministik pop-in yayi (0.48 -> overshoot -> 1.0)
+    // Deterministik pop-in yayı (0.48 -> overshoot -> 1.0)
     if (this.popIn && activeCue) {
       const age = Math.max(0, t - activeCue.start);
       let s = 1.0;

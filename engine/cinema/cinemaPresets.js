@@ -123,31 +123,6 @@ const CINEMA_LOOK_PRESETS = {
     highlightTint: [1.01, 1, 0.98],
     chromaticAberration: 4e-4,
     bloomThreshold: 1.55
-  },
-  stylized_cinema: {
-    id: "stylized_cinema",
-    label: "Stilize Sinema",
-    description: "\xC7\xF6p Adam, Roblox ve Minecraft tarz\u0131n\u0131 koruyarak derinlik, g\xF6lge ve sinematik canl\u0131l\u0131k verir",
-    settings: {
-      look: "stylized_cinema",
-      exposure: 0.86,
-      contrast: 1.12,
-      saturation: 1.15,
-      temperature: 0.02,
-      bloomStrength: 0.1,
-      vignetteStrength: 0.18,
-      dofEnabled: true,
-      dofStrength: 0.18,
-      volumetricsEnabled: true,
-      volumetricIntensity: 0.55,
-      filmGrainEnabled: false,
-      filmGrainStrength: 0.012,
-      envIntensity: 0.62
-    },
-    shadowTint: [0.93, 0.96, 1.05],
-    highlightTint: [1.05, 1.01, 0.94],
-    chromaticAberration: 4e-4,
-    bloomThreshold: 1.6
   }
 };
 const CINEMA_LOOK_LIST = Object.values(CINEMA_LOOK_PRESETS);
@@ -160,9 +135,6 @@ function getDefaultCinemaForEnvironment(env) {
   }
   if (env === "gunduz_daylight_creator") {
     return structuredClone(CINEMA_LOOK_PRESETS.clean_studio.settings);
-  }
-  if (env.startsWith("cop_adam_") || env.startsWith("roblox_") || env === "minecraft_village") {
-    return structuredClone(CINEMA_LOOK_PRESETS.stylized_cinema.settings);
   }
   return structuredClone(CINEMA_LOOK_PRESETS.dramatic_film.settings);
 }

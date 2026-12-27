@@ -78,23 +78,6 @@ function parseNaturalDirective(rawText) {
     res.summary.push("G\xFCnd\xFCz aksesuar: Kalem");
   }
   if (Object.keys(gPatch).length > 0) res.gunduzPatch = gPatch;
-  const sPatch = {};
-  if (/(morar|kiz|sinirlen|ofke|patla)/.test(t)) {
-    sPatch.expression = "angry";
-    sPatch.angryPurple = true;
-    sPatch.steam = true;
-    res.summary.push("\xC7\xF6p Adam: \xD6fke morarmas\u0131 + Kulak buhar\u0131");
-  } else if (/(sasir|sok)/.test(t)) {
-    sPatch.expression = "shocked";
-    res.summary.push("\xC7\xF6p Adam: \u015Ea\u015Fk\u0131n ifade");
-  } else if (/(gulumse|mutlu|sevin)/.test(t)) {
-    sPatch.expression = "big_smile";
-    res.summary.push("\xC7\xF6p Adam: B\xFCy\xFCk g\xFCl\xFCmseme");
-  } else if (/(supheli|inanma)/.test(t)) {
-    sPatch.expression = "skeptical";
-    res.summary.push("\xC7\xF6p Adam: \u015E\xFCpheli bak\u0131\u015F");
-  }
-  if (Object.keys(sPatch).length > 0) res.stickmanPatch = sPatch;
   if (/(kamera yaklas|yakin plan|yaklas)/.test(t)) {
     res.cameraAction = "zoom_in";
     res.summary.push("Kamera: Yakla\u015Fma keyframe\u2019i");

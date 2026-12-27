@@ -4,9 +4,27 @@
 // 3 tema: 'studio_clean' (varsayılan, alias: 'studio_warm') | 'night_exec' (alias: 'night_study') | 'daylight_creator'
 
 import * as THREE from '../three.module.js';
-import { createCanvasTexture } from './toon.js';
 import { applyCameraTrack } from './camera.js';
 import { GunduzRig } from './gunduz.js';
+
+function createCanvasTexture(width, height, drawFn, opts = {}) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  drawFn(ctx, width, height);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  if (opts.repeat) {
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(opts.repeat[0], opts.repeat[1]);
+  }
+  tex.needsUpdate = true;
+  return tex;
+}
 
 function cleanMesh(geometry, color, opts = {}) {
   const {

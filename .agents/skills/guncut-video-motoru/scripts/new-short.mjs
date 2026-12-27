@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // scripts/new-short.mjs — Yeni, tam bağımsız bir GünCut Otonom 3B Sinema Video projesi iskeleti oluşturur veya motorunu günceller.
-// Desteklenen tarzlar: --style cinema (varsayılan) | realistic_3d | cop-adam | roblox | minecraft | tarih
+// Desteklenen tarzlar: --style cinema (varsayılan) | realistic_3d
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,9 +25,9 @@ for (let i = 0; i < rawArgs.length; i++) {
   }
 }
 
-const VALID_STYLES = new Set(['cinema', 'realistic_3d', 'cop-adam', 'roblox', 'minecraft', 'tarih']);
+const VALID_STYLES = new Set(['cinema', 'realistic_3d']);
 if (!VALID_STYLES.has(style)) {
-  console.error(`Gecersiz tarz: "${style}". Desteklenen tarzlar: cinema, realistic_3d, cop-adam, roblox, minecraft, tarih`);
+  console.error(`Gecersiz tarz: "${style}". Desteklenen tarzlar: cinema, realistic_3d`);
   process.exit(1);
 }
 
@@ -35,7 +35,7 @@ const slug = positional[0];
 const duration = Number(positional[1]) || 60;
 
 if (!slug) {
-  console.error('Kullanim: node new-short.mjs <proje-adi> [sure-saniye] [--style cinema|realistic_3d|cop-adam|roblox|minecraft|tarih]');
+  console.error('Kullanim: node new-short.mjs <proje-adi> [sure-saniye] [--style cinema|realistic_3d]');
   process.exit(1);
 }
 
@@ -103,21 +103,11 @@ if (!fs.existsSync(styleMetaPath) || styleExplicit) {
 }
 
 // 5. Baslangic index.html, captions.js ve scene.js (mevcutsa uzerine yazmaz!)
-const bgHex =
-  style === 'roblox'
-    ? '#2a8fff'
-    : style === 'minecraft'
-      ? '#76b5ff'
-      : style === 'tarih'
-        ? '#1b1411'
-        : '#0d1119';
+const bgHex = '#0d1119';
 
 const labelMap = {
   cinema: 'GünCut Sinema 3B',
-  'cop-adam': 'Çöp Adam Short',
-  roblox: 'Roblox Short',
-  minecraft: 'Minecraft Short',
-  tarih: 'Tarihi Hikâye Short',
+  realistic_3d: 'GünCut Gerçekçi 3D',
 };
 const label = labelMap[style] || 'GünCut Sinema 3B';
 

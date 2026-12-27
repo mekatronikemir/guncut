@@ -5,10 +5,10 @@ import {
   createRealisticPlant, createWarmDeskLamp,
 } from './realisticProps.js';
 
-// Replace the seven toon/block sets. The other seven already use cinema builders.
+// Realistic PBR architectural and exterior sets.
 const variants = {
-  cop_adam_office: 'office', cop_adam_war_room: 'briefing', cop_adam_storage: 'storage',
-  cop_adam_hangar: 'hangar', roblox_room: 'loft', roblox_town: 'town', minecraft_village: 'village',
+  realistic_office: 'office', realistic_briefing: 'briefing', realistic_storage: 'storage',
+  realistic_hangar: 'hangar', realistic_loft: 'loft', realistic_town: 'town', realistic_village: 'village',
 };
 
 export function buildRealisticSet(id) {

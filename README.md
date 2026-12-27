@@ -5,8 +5,8 @@ Yapay zekâ ajanlarının sıfırdan sona tamamen otonom olarak **1080×1920 @ 3
 ## Öne Çıkan Özellikler
 
 - **Sinema Görüntü Motoru (Three.js 0.187.0):** AgX ton eşleme, 4 çevrimdışı HDRI ortam yansıması, 10 gerçek fotoğraf PBR doku seti, GTAO, seçici Bloom, gerçek derinlik tabanlı Bokeh alan derinliği, 6 hazır sinema renk paketi, 35mm film greni, SMAA ve 9 GPU sahne geçişi (`cut`, `cut_punch`, `dissolve`, `whip_left`, `whip_right`, `whip_up`, `zoom_in`, `zoom_out`, `flash`).
-- **15 Hazır 3B Ortam + 6 Tarz:** 3 PBR Sinema Gündüz Ofisi, 3 dramatik sinema mekânı (Podcast Stüdyosu, Yağmurlu Gece Sokağı, Sıcak Kütüphane/Kafe), Sonsuz Fon Stüdyosu, Saatçi Atölyesi, 4 Çöp Adam odası, 2 Roblox ortamı, Minecraft Köyü ve 2.5B El Çizimi Tarih sahneleri.
-- **Tüm Karakterler ve Animasyonlar:** 360° tam 3B heykel iskeletli **Gündüz v4** (9 ifade, 10 jest, 3B lip-sync, salınan püskül, 3B aksesuarlar), **Çöp Adam**, **Roblox**, **Minecraft** (Oyuncu, Köylü, Demir Golem) ve **Tarih** karakterleri.
+- **15 Hazır 3B Ortam + 2 Tarz (`cinema`, `realistic_3d`):** 3 PBR Sinema Gündüz Ofisi, 3 dramatik sinema mekânı (Podcast Stüdyosu, Yağmurlu Gece Sokağı, Sıcak Kütüphane/Kafe), Sonsuz Fon Stüdyosu, Saatçi Atölyesi ve 7 gerçekçi PBR iç/dış mekân seti.
+- **Karakterler ve Animasyonlar:** 360° tam 3B heykel iskeletli **Gündüz v4** (9 ifade, 10 jest, 3B lip-sync, salınan püskül, 3B aksesuarlar) ve gerçekçi hikâye oyuncusu **Deniz** (`DenizRig`).
 - **Sculta WASM 3B Model Üretici + 14 Hazır `.glb` Model:** Ajanlar hazır 14 modeli anında kullanabilir veya `.sculta` koduyla hikâyeye özel su geçirmez yeni 3B `.glb` nesneleri üretebilir.
 - **İki Yönlü Çalışma:** Hem tam kod kontrollü `scene.js` hem de `proje.json` / JSON spec üzerinden tek komutla render (`npm run from-spec`).
 - **Tam Otonom Ses & Kalite Hattı:** Ücretsiz Edge TTS + kelime bazlı altyazı, 48kHz stereo Foley/SFX + konuşmaya göre kısılabilen (sidechain) müzik sentezi, HyperFrames headless render, `-14.0 LUFS` ses mastering ve `diagnose.py` nicel kalite testi.

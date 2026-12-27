@@ -24,7 +24,7 @@ await new Promise((r) => setTimeout(r, 40));
 
 const director = new CinemaDirector({
   root: document.getElementById('root'),
-  style: 'cinema', // 'cinema' | 'cop-adam' | 'roblox' | 'minecraft' | 'tarih'
+  style: 'cinema', // 'cinema' | 'realistic_3d'
   width: 1080,
   height: 1920,
   captions: CAPTIONS,
@@ -59,18 +59,18 @@ const env = createCinemaEnvironment('cinema_podcast_studio', {
 | `night_rain_street` | Dramatik Sinema Seti | Yansımalı ıslak asfalt, su birikintileri, neon tabelalar, sisli sokak lambası konileri, deterministik gece yağmuru |
 | `cinematic_library_cafe` | Dramatik Sinema Seti | Gerçek tuğla duvar, tavana kadar dolu 2 dev kitaplık, 3 sarkıt Edison ampulü, zümrüt yeşili kütüphane lambası, akşam penceresi |
 | `realistic_workshop` | Gerçekçi 3D | [Saatçi tezgâhı, çarklar ve oyuncu hareketleri](gercekci-3d.md) |
+| `realistic_office` | Gerçekçi 3D | Sıva duvar, meşe zemin ve doğal pencere ışıklı ofis |
+| `realistic_briefing` | Gerçekçi 3D | Yüksek kontrastlı gece brifing odası |
+| `realistic_hangar` | Gerçekçi 3D | Tuğla duvarlı, beton zeminli endüstriyel hangar |
+| `realistic_storage` | Gerçekçi 3D | Endüstriyel raflı ve beton zeminli depo |
+| `realistic_loft` | Gerçekçi 3D | Geniş pencereli modern loft iç mekânı |
+| `realistic_town` | Gerçekçi 3D | Asfalt yol ve tuğla cepheli kasaba caddesi |
+| `realistic_village` | Gerçekçi 3D | Ahşap ve taş yapılardan oluşan köy meydanı |
 | `empty_stage` | Serbest Stüdyo | Yansımalı koyu brüt beton zemin, yumuşak spot huzmesi, sıfırdan sahne kurulumu |
-| `cop_adam_office` | Çöp Adam | Konturlu ofis odası + pencere ışık huzmesi + toz zerrecikleri + HDRI |
-| `cop_adam_war_room` | Çöp Adam | Dramatik sıcak spot huzmeli hikâye odası |
-| `cop_adam_hangar` | Çöp Adam | Endüstriyel geniş atölye / hangar |
-| `cop_adam_storage` | Çöp Adam | Lacivert gölgeli tek sarkıt lambalı gece deposu |
-| `roblox_town` | Roblox | Güneşli taş döşeme kasaba meydanı, dükkanlar, ağaçlar, sokak lambası, güneş huzmesi |
-| `roblox_room` | Roblox | Kontursuz parlak plastik iç mekân |
-| `minecraft_village` | Minecraft | 16×16 `NearestFilter` blok köyü, meşe ağacı, shader-mod altın güneş huzmeleri |
 
 ---
 
-## 3. 6 Hazır Sinema Renk & Işık Paketi (`shot.cinema`)
+## 3. 5 Hazır Sinema Renk & Işık Paketi (`shot.cinema`)
 
 `director.addShot({ ..., cinema: { look: 'noir_night', dofStrength: 0.42, volumetricIntensity: 1.1 } })` şeklinde her shot için özelleştirilebilir:
 
@@ -79,7 +79,6 @@ const env = createCinemaEnvironment('cinema_podcast_studio', {
 - `'golden_cinema'` — Sıcak gün batımı kehribar tonu, zengin ahşap/kürk renkleri
 - `'clean_studio'` — Modern sinema kamerası netliği, dengeli kontrast
 - `'natural_raw'` — Nötr belgesel renkleri, düşük vinyet
-- `'stylized_cinema'` — Çöp Adam / Roblox / Minecraft tarzını bozmadan derinlik ve canlılık
 
 Ayarlanabilir alanlar: `look`, `exposure`, `contrast`, `saturation`, `temperature`, `bloomStrength`, `vignetteStrength`, `dofEnabled`, `dofStrength`, `volumetricsEnabled`, `volumetricIntensity`, `filmGrainEnabled`, `filmGrainStrength`, `envIntensity`.
 

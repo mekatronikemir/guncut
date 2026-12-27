@@ -919,14 +919,14 @@ const SFX_RECIPES = {
 // 2) Siki ve kisa sonumlu pizzicato kontrabas + senkoplu akustik darbe (camur alt-bas yok, canli nabiz!)
 // 3) Firca shaker & rim-tick (4.5-15 kHz dogal tiz/air ritim sivamasi)
 // 4) Perde gecislerinde (mood degisiminde) otomatik nefes/swell vurusu!
-function synthBgm(durationSec, sections = [{ start: 0, end: 999, mood: 'curious' }], style = 'cop-adam') {
+function synthBgm(durationSec, sections = [{ start: 0, end: 999, mood: 'curious' }], style = 'cinema') {
   const totalSamples = Math.floor(SR * durationSec);
   const left = new Float32Array(totalSamples);
   const right = new Float32Array(totalSamples);
   const rng = mulberry32(194303);
 
-  const isBrightArcade = style === 'roblox' || style === 'minecraft';
-  const bpm = style === 'roblox' ? 128 : style === 'minecraft' ? 122 : 120;
+  const isBrightArcade = false;
+  const bpm = 120;
   const beatDur = 60 / bpm;
   const eighthDur = beatDur / 2;
 
@@ -935,8 +935,7 @@ function synthBgm(durationSec, sections = [{ start: 0, end: 999, mood: 'curious'
     happy: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25],   // C major warm triumph
     noir: [196.0, 207.65, 246.94, 261.63, 293.66, 311.13, 369.99, 392.0],    // Dark mystery tension
     action: [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33],   // A minor driving chase
-    ottoman: [220.0, 233.08, 277.18, 293.66, 329.63, 349.23, 415.3, 440.0],  // A Hicaz (tarih)
-    epic: [196.0, 220.0, 233.08, 293.66, 311.13, 349.23, 392.0, 440.0],      // G minor epik (tarih)
+    epic: [196.0, 220.0, 233.08, 293.66, 311.13, 349.23, 392.0, 440.0],      // G minor epic
   };
 
   const melodyA = [0, 2, 4, 2, 5, 4, 2, 1, 0, 4, 3, 2, 1, 3, 4, 2];
@@ -1199,7 +1198,7 @@ function detectProjectStyle(projectDir, cliStyle) {
       if (parsed?.style) return String(parsed.style).toLowerCase().trim();
     } catch {}
   }
-  return 'cop-adam';
+  return 'cinema';
 }
 
 function main() {

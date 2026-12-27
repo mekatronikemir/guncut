@@ -63,7 +63,7 @@ test('Gündüz remains Gündüz and unoccupied story shots stay empty', () => {
   assert.equal(resolveCast('realistic_3d',scene).objects[0],host);
   assert.deepEqual(resolveCast('realistic_3d',{role:'story'}).objects,[]);
   assert.equal(resolveCast('realistic_3d',{role:'narrator'}).objects[0].catalogId,'char_gunduz');
-  assert.deepEqual(resolveCast('roblox',{role:'narrator'}).objects,[]);
+  assert.deepEqual(resolveCast('cinema',{role:'narrator'}).objects,[]);
   const workshop = {environment:'realistic_workshop',objects:[{catalogId:'char_deniz'}]};
   assert.deepEqual(resolveCast('realistic_3d',workshop).objects,workshop.objects);
 });

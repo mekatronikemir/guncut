@@ -51,82 +51,9 @@ function parseArgs(argv) {
 }
 
 /**
- * Kelime zaman damgalarini secilen tarzin ritmine gore gruplar:
- * - cop-adam (varsayilan): 1-2 kelime, maks ~12 karakter (Rick's Clips v2)
- * - roblox: tek kelimelik vurucu tempo (referans Roblox Shorts birebir!)
+ * Kelime zaman damgalarını sinema altyazı ritmine göre gruplar (1-2 kelime, maks ~12 karakter).
  */
-function chunkWordsToCaptions(words, style = 'cop-adam') {
-  if (style === 'tarih') {
-    // Referans tarihi hikaye short stili: 2-4 kelimelik (maks ~24 karakter) kademeli kelime acilimli bloklar
-    const cues = [];
-    let buf = [];
-    let charCount = 0;
-
-    const flush = () => {
-      if (buf.length === 0) return;
-      cues.push({
-        start: Number(buf[0].start.toFixed(3)),
-        end: Number(buf[buf.length - 1].end.toFixed(3)),
-        text: buf.map((w) => w.text).join(' '),
-        words: buf.map((w) => ({
-          text: w.text,
-          start: Number(w.start.toFixed(3)),
-          end: Number(w.end.toFixed(3)),
-        })),
-      });
-      buf = [];
-      charCount = 0;
-    };
-
-    for (let i = 0; i < words.length; i++) {
-      const w = words[i];
-      const text = String(w.text || '').trim();
-      if (!text) continue;
-      const gap = buf.length > 0 ? w.start - buf[buf.length - 1].end : 0;
-      const wouldExceedChars = buf.length > 0 && charCount + 1 + text.length > 24;
-      const wouldExceedWords = buf.length >= 4;
-      const bigPause = gap > 0.28;
-      if (wouldExceedChars || wouldExceedWords || bigPause) {
-        flush();
-      }
-      buf.push({ start: w.start, end: Math.max(w.start + 0.06, w.end), text });
-      charCount += (buf.length > 1 ? 1 : 0) + text.length;
-      if (/[.,!?;:…]["'”’)]*$/.test(text)) {
-        flush();
-      }
-    }
-    flush();
-
-    for (let i = 0; i < cues.length - 1; i++) {
-      const gap = cues[i + 1].start - cues[i].end;
-      if (gap > 0 && gap < 0.22) {
-        cues[i].end = cues[i + 1].start;
-      }
-    }
-    return cues;
-  }
-
-  if (style === 'roblox') {
-    const cues = [];
-    for (let i = 0; i < words.length; i++) {
-      const w = words[i];
-      const text = String(w.text || '').trim();
-      if (!text) continue;
-      cues.push({
-        start: Number(w.start.toFixed(3)),
-        end: Number(Math.max(w.start + 0.08, w.end).toFixed(3)),
-        text,
-      });
-    }
-    for (let i = 0; i < cues.length - 1; i++) {
-      const gap = cues[i + 1].start - cues[i].end;
-      if (gap > 0 && gap < 0.22) {
-        cues[i].end = cues[i + 1].start;
-      }
-    }
-    return cues;
-  }
-
+function chunkWordsToCaptions(words, style = 'cinema') {
   const cues = [];
   let buf = [];
   let charCount = 0;
@@ -181,7 +108,7 @@ function chunkWordsToCaptions(words, style = 'cop-adam') {
 /**
  * Mevcut cok-kelimeli captions.json bloklarini ses kaydina %100 sadik kalarak hedef tarzin bloklarina boler.
  */
-function rechunkExistingCues(oldCues, style = 'cop-adam') {
+function rechunkExistingCues(oldCues, style = 'cinema') {
   const expandedWords = [];
   for (const cue of oldCues) {
     const parts = String(cue.text || '').trim().split(/\s+/).filter(Boolean);
@@ -291,7 +218,7 @@ function findEdgeTtsRunner() {
   return null;
 }
 
-function runEdgeTts({ text, voice, rate, pitch, outMp3, projectDir, style = 'cop-adam' }) {
+function runEdgeTts({ text, voice, rate, pitch, outMp3, projectDir, style = 'cinema' }) {
   const runner = findEdgeTtsRunner();
   if (!runner) {
     throw new Error(
@@ -451,7 +378,7 @@ asyncio.run(main())
   console.log(`Ses dosyasi hazir: ${path.relative(process.cwd(), outMp3)} (${duration.toFixed(2)} sn, tarz=${style})`);
 }
 
-function runCustomAudio({ customAudio, text, outMp3, projectDir, style = 'cop-adam' }) {
+function runCustomAudio({ customAudio, text, outMp3, projectDir, style = 'cinema' }) {
   if (!fs.existsSync(customAudio)) {
     throw new Error(`Ozel ses dosyasi bulunamadi: ${customAudio}`);
   }
@@ -481,7 +408,7 @@ function detectProjectStyle(projectDir, cliStyle) {
       if (parsed?.style) return String(parsed.style).toLowerCase().trim();
     } catch {}
   }
-  return 'cop-adam';
+  return 'cinema';
 }
 
 function hasGeminiApiCli() {
@@ -490,10 +417,9 @@ function hasGeminiApiCli() {
 }
 
 function polishAndTrimWav({ tempWav, words, text, outMp3, projectDir, style }) {
-  const isFastCutStyle = style === 'roblox' || style === 'minecraft';
-  const maxPause = isFastCutStyle ? 0.13 : 0.14;
-  const keepPause = isFastCutStyle ? 0.095 : 0.105;
-  const turnBeatKeep = isFastCutStyle ? 0.24 : 0.28;
+  const maxPause = 0.14;
+  const keepPause = 0.105;
+  const turnBeatKeep = 0.28;
   const dramaticBeatWords = /^(bakın|yani|ama|ancak|işte|halbuki|üstelik|sonunda)\b/iu;
 
   const sd = spawnSync(
@@ -724,7 +650,7 @@ async function main() {
     runEdgeTts({
       text,
       voice: args.voice || 'tr-TR-AhmetNeural',
-      rate: args.rate || (style === 'roblox' ? '+8%' : style === 'minecraft' ? '+7%' : style === 'tarih' ? '+7%' : '+8%'),
+      rate: args.rate || '+8%',
       pitch: args.pitch || '+0Hz',
       outMp3,
       projectDir,

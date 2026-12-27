@@ -1,5 +1,5 @@
 // scene.js — GünCut Otonom 3B Sinema Video Motoru Uçtan Uca Demo (14.50 sn)
-// 4 Sahne: Sinema Gündüz Ofisi -> Yağmurlu Gece Sokağı + Sculta Kamera -> Çöp Adam Ofisi -> Sinema Podcast Finali
+// 4 Sahne: Sinema Gündüz Ofisi -> Yağmurlu Gece Sokağı + Sculta Kamera -> Saatçi Atölyesi -> Sinema Podcast Finali
 import * as THREE from './lib/three.module.js';
 import {
   CinemaDirector,
@@ -162,73 +162,54 @@ director.addShot({
 });
 
 // =============================================================================
-// SAHNE 3: KLASİK ÇÖP ADAM OFİSİ — SİNEMA HUZMELİ (9.35 - 12.38s)
+// SAHNE 3: GERÇEKÇİ SAATÇİ ATÖLYESİ — DENİZ VE DİŞLİ DÜZENEĞİ (9.35 - 12.38s)
 // =============================================================================
-const stickEnv = createCinemaEnvironment('cop_adam_office', {
+const workshopEnv = createCinemaEnvironment('realistic_workshop', {
+  style: 'realistic_3d',
   renderer: director.renderer,
 });
 
-const desk = createCatalogObject({
-  id: 'desk_s3',
-  catalogId: 'prop_desk',
-  kind: 'prop',
-  position: [0, 0, -0.75],
-});
-const redBtn = createCatalogObject({
-  id: 'btn_s3',
-  catalogId: 'prop_red_button',
-  kind: 'prop',
-  position: [0.42, 0.80, -0.62],
-  params: { label: 'OTONOM', sublabel: 'BAŞLAT' },
-});
-const mug = createCatalogObject({
-  id: 'mug_s3',
-  catalogId: 'prop_mug',
-  kind: 'prop',
-  position: [-0.46, 0.80, -0.60],
-  params: { label: 'GÜNDÜZ' },
-});
-const stickman = createCatalogObject({
-  id: 'stick_s3',
-  catalogId: 'char_stickman',
+const deniz = createCatalogObject({
+  id: 'deniz_s3',
+  catalogId: 'char_deniz',
   kind: 'character',
-  position: [0, 0, -1.35],
+  position: [0, 0, -0.35],
   params: {
-    outfit: 'suit',
-    primaryColor: '#2d4b7a',
-    secondaryColor: '#c92a24',
-    headwear: 'side_part_dark',
-    expression: 'shocked',
-    glasses: true,
-    talking: true,
-    poseMode: 'idle',
+    outfit: 'apron',
+    expression: 'focused',
+    speaking: false,
+    gesture: 'work_gears',
   },
 });
-stickEnv.scene.add(desk.root, redBtn.root, mug.root, stickman.root);
+const gears = createCatalogObject({
+  id: 'gears_s3',
+  catalogId: 'prop_gear_train',
+  kind: 'prop',
+  position: [0, 1.174, 0.46],
+});
+workshopEnv.scene.add(deniz.root, gears.root);
 
 director.addShot({
-  id: 's03_cop_adam_office',
+  id: 's03_realistic_workshop',
   start: 9.35,
   end: 12.38,
   fadeIn: 0.24,
   fadeMode: 'zoom_in',
-  environment: 'cop_adam_office',
-  cinema: { look: 'stylized_cinema', dofStrength: 0.20, volumetricIntensity: 0.85 },
-  hdri: stickEnv.hdriId,
-  scene: stickEnv.scene,
+  environment: 'realistic_workshop',
+  cinema: { look: 'natural_raw', dofStrength: 0.22, volumetricIntensity: 0.75 },
+  hdri: workshopEnv.hdriId,
+  scene: workshopEnv.scene,
   camera: makeCam(45),
   update(t) {
-    const pressed = t > 1.25;
-    stickman.data.params.expression = pressed ? 'big_smile' : 'shocked';
-    stickman.data.params.rightArmRaise = pressed ? 0.65 : 0.15;
-    updateManagedObjectAnimation(stickman, t, 'cop_adam_office');
+    updateManagedObjectAnimation(deniz, t, 'realistic_workshop');
+    updateManagedObjectAnimation(gears, t, 'realistic_workshop');
 
     applyCameraTrack(
       this.camera,
       [
-        { t: 0.0, pos: [-0.95, 1.92, 2.88], look: [0.0, 1.48, -1.25], fov: 46 },
-        { t: 1.35, pos: [0.18, 1.84, 2.25], look: [0.05, 1.44, -1.25], fov: 43, ease: 'whip' },
-        { t: 3.03, pos: [0.85, 1.92, 2.68], look: [0.0, 1.46, -1.25], fov: 44, ease: 'inOutCubic' },
+        { t: 0.0, pos: [-0.85, 1.62, 2.35], look: [0.0, 1.32, 0.15], fov: 46 },
+        { t: 1.35, pos: [0.18, 1.54, 1.85], look: [0.0, 1.28, 0.30], fov: 43, ease: 'whip' },
+        { t: 3.03, pos: [0.72, 1.58, 2.15], look: [0.0, 1.30, 0.20], fov: 44, ease: 'inOutCubic' },
       ],
       t,
       { drift: 0.025, impulses: [{ t: 1.30, amp: 0.08, fovKick: -2.4, decay: 8.5 }], seed: 3 }

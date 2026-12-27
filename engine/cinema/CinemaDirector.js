@@ -32,10 +32,10 @@ function isVisibleInHierarchy(obj) {
 
 /**
  * GünCut Sinema Yönetmeni:
- * - ShortDirector ile %100 aynı timeline & shot sözleşmesi (`addShot`, `renderAt`, `mount('main')`)
+ * - Deterministik timeline & shot sözleşmesi (`addShot`, `renderAt`, `mount('main')`)
  * - Tüm 3B shot'ları GünCut CinemaPostPipeline (AgX + HDRI + SafeGTAO + UnrealBloom + Depth Bokeh + Filmic Grade + SMAA) ile işler
  * - Sahne geçişlerini GPU TransitionShader ile (whip_left/right/up, zoom_in/out, dissolve, flash, cut_punch, cut) yapar
- * - Hibrit 2.5B Tarih (Canvas2D) shot'larını ve tarza özel CaptionOverlay altyazılarını destekler
+ * - `CaptionOverlay` altyazılarını ve opsiyonel Canvas2D katmanlarını destekler
  * - `await director.prepare()` ile Frame 0 öncesi tüm HDRI, PBR doku, GLB ve fontların yüklenmesini garanti eder
  */
 export class CinemaDirector {
@@ -305,7 +305,7 @@ export class CinemaDirector {
   }
 
   _prepareShotForPipeline(shot, localT, globalT, hasHud) {
-    // 2.5B Canvas2D (Tarih) Hibrit Shot
+    // Opsiyonel 2B Canvas2D Hibrit Shot
     if (typeof shot.draw === 'function' && !shot.scene) {
       const h2d = this._ensureHybrid2D();
       h2d.ctx.save();
