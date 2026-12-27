@@ -1,3 +1,4 @@
+import { ACTION_LIBRARY } from './humanActions.js';
 // Keep authored casts intact. Only an explicit narrator cue can add a character.
 export function resolveCast(style, scene) {
   let objects = scene.objects || [];
@@ -12,7 +13,7 @@ export function resolveCast(style, scene) {
   if (/^(gunduz_|cinema_podcast_studio$|cinematic_library_cafe$)/.test(environment)) {
     objects = objects.map(o => {
       if (o.position) return o;
-      if (isGunduz(o)) return { ...o, position: [0, 0, -0.88] };
+      if (isGunduz(o)) return { ...o, position: scene.studioMonitor ? [-.17,0,-1.13] : [0, 0, -0.88] };
       if ((o.catalogId || o.id) === 'char_deniz') return { ...o, position: [0, 0, -1.19] };
       return o;
     });
@@ -63,4 +64,70 @@ export function realisticStory(duration = 27) {
   story('ayni-yon',2.87,14.84,[-0.33,1.32,2.28],[0,1.28,2.03],[0,1.26,0.46],42,true);
   narrator('sonuc',1.43,'thumbs_up','victory',-0.24);
   return {style:'realistic_3d',width:1080,height:1920,scenes};
+}
+
+// Resolve implicit hosts for older JS projects before checking the shot list.
+export function validateRealisticProject(project) {
+  const errors = [],
+    warnings = [];
+  if (project.style !== 'realistic_3d') return { errors, warnings };
+  const shots = (project.scenes || []).map((s) => resolveCast(project.style, s));
+  const office = (s) => s?.role === 'narrator' && /^gunduz_/.test(s.environment || 'gunduz_studio_clean');
+  if (project.scenes?.[0]?.role !== 'narrator' || !office(shots[0]))
+    errors.push('İlk plan Gündüz ofisinde narrator olmalı.');
+  if (!office(shots.at(-1))) errors.push('Son plan Gündüz ofisinde narrator olmalı.');
+  const repeats = new Map();
+  let count = 0;
+  shots.forEach((s, i) => {
+    const actors = s.objects.filter((o) => (o.catalogId || o.id)?.startsWith('char_'));
+    const poses = actors.map(({ params: p = {} }) => [p.action, p.gesture ?? 'idle', p.poseMode]);
+    const key = JSON.stringify([
+      s.environment ?? 'gunduz_studio_clean',
+      s.cameraKeyframes?.map((k) => [k.pos, k.look, k.fov]),
+      poses,
+    ]);
+    const n = (repeats.get(key) || 0) + 1;
+    repeats.set(key, n);
+    if (n > 2) errors.push('Tekrarlanan kamera ve poz, plan ' + (i + 1));
+    if (s.role !== 'story') return;
+    if (
+      s.environment === 'night_rain_street' &&
+      actors.some((o) => /^(study_|carpentry_|waiter_)/.test(o.params?.action))
+    ) {
+      errors.push('Eyleme uygun çalışma ortamı gerekli, plan ' + (i + 1));
+    }
+    const active = [...s.objects, ...(s.stage?.props ?? [])].map((o) => {
+      const p = o.params || {};
+      if ((o.catalogId || o.id) === 'char_deniz') {
+        if (p.action && !Object.hasOwn(ACTION_LIBRARY, p.action)) errors.push('Bilinmeyen eylem ' + p.action);
+        if (p.action === 'custom_ik') {
+          for (const key of ['leftHandTrack', 'rightHandTrack']) {
+            const keys = p.actionTarget?.[key];
+            if (
+              !Array.isArray(keys) ||
+              !keys.length ||
+              !keys.every(
+                (k, j) =>
+                  Number.isFinite(k.t) &&
+                  k.t >= 0 &&
+                  k.t <= 1 &&
+                  (!j || keys[j - 1].t < k.t) &&
+                  Array.isArray(k.pos) &&
+                  k.pos.length === 3 &&
+                  k.pos.every(Number.isFinite),
+              )
+            ) {
+              errors.push('Geçersiz ' + key + ', plan ' + (i + 1));
+            }
+          }
+        }
+        return Object.hasOwn(ACTION_LIBRARY, p.action) || p.gesture === 'operate' || p.poseMode === 'walk';
+      }
+      return ['prop_gear_train', 'fx_sawdust', 'prop_book', 'prop_smartphone'].includes(o.catalogId || o.id);
+    });
+    if (active.some(Boolean)) count++;
+    else warnings.push('Eylemsiz hikâye planı ' + (i + 1));
+  });
+  if (!count) errors.push('En az bir hareketli story planı gerekli.');
+  return { errors, warnings };
 }

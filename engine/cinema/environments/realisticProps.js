@@ -211,16 +211,10 @@ function createCinemaLaptop() {
   tex.anisotropy = 8;
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(0.525, 0.33),
-    new THREE.MeshStandardMaterial({
-      map: tex,
-      emissiveMap: tex,
-      emissive: new THREE.Color(16777215),
-      emissiveIntensity: 1.22,
-      roughness: 0.12,
-      metalness: 0.05
-    })
+    new THREE.MeshBasicMaterial({map:tex})
   );
   screen.position.set(0, 0.192, 95e-4);
+  screen.name = "studioScreen";
   lidGroup.add(screen);
   const screenSpill = new THREE.PointLight(6333946, 0.42, 1.4, 2);
   screenSpill.position.set(0, 0.2, 0.22);
@@ -265,10 +259,10 @@ function createCinemaLaptop() {
     ctx.textBaseline = "middle";
     ctx.fillText(badge, 66, 51);
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "800 48px sans-serif";
+    ctx.font = "900 68px sans-serif";
     String(title).split("\n").slice(0, 2).forEach((ln, idx) => ctx.fillText(ln, 40, 145 + idx * 54, w - 80));
     ctx.fillStyle = "#94a3b8";
-    ctx.font = "600 24px sans-serif";
+    ctx.font = "700 34px sans-serif";
     ctx.fillText(subtitle, 40, 265, w - 80);
     ctx.fillStyle = "rgba(255,255,255,0.12)";
     ctx.fillRect(40, 326, w - 80, 10);

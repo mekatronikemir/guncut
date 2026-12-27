@@ -1,3 +1,16 @@
+export function activeGroup(cue,t){
+  const words=cue.words?.length?cue.words:cue.text.trim().split(/\s+/).map((text,i,all)=>({
+    text,start:cue.start+i*(cue.end-cue.start)/all.length
+  }));
+  const index=Math.max(0,words.findLastIndex(w=>w.start<=t));
+  let start=0;
+  while(start<words.length){
+    const end=start+(words.length-start===4?2:3);
+    if(index<end)return {words:words.slice(start,end),index:index-start};
+    start=end;
+  }
+}
+
 // engine/captions.js — Cok-Tarzli Deterministik Altyazi & Ust HUD Motoru (cop-adam | roblox)
 // - cop-adam (Rick's Clips): Y=%70.55, beyaz #FFFFFF, 76px, 17px siyah kontur, sifir animasyon (hard-swap)
 // - roblox: Y=%67.2, altin sarisi #FFE81A, 84px, 18px siyah kontur, 0.095 sn yayli deterministik pop-in
@@ -25,6 +38,7 @@ export class CaptionOverlay {
       fontFamily = "'RCBlack', 'Noto Sans Black', 'Montserrat', 'Inter', sans-serif",
     } = opts;
 
+    this.activeWord=opts.activeWord;
     this.baseFontSizePx = fontSizePx;
     this.baseColor = color;
     this.highlightColor = highlightColor;
@@ -180,6 +194,29 @@ export class CaptionOverlay {
       }
     }
 
+    if(this.activeWord){
+      const el=this.textEl;
+      el.style.visibility=activeCue?'visible':'hidden';
+      if(!activeCue)return;
+      const {words,index}=activeGroup(activeCue,t);
+      const key=JSON.stringify([words,index]);
+      if(key===this.lastRenderKey)return;
+      this.lastRenderKey=key;
+      el.replaceChildren();
+      words.forEach(({text},i)=>{
+        const span=document.createElement('span');
+        span.textContent=text;
+        span.style.display='inline-block';
+        if(i===index){
+          span.style.color=this.highlightColor;
+          span.style.transform='scale(1.08)';
+        }
+        if(i)el.append(' ');
+        el.append(span);
+      });
+      el.style.transform='scale('+Math.min(1,this.wrap.clientWidth*.92/Math.max(1,el.scrollWidth))+')';
+      return;
+    }
     const activeStart = activeCue ? activeCue.start : -1;
 
     // Tarihi hikaye tarzi: kelime-kelime kademeli acilan 1-2 satirlik buyuk harfli altyazi

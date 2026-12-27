@@ -1,5 +1,7 @@
+import { stages, props } from './actionCatalog.js';
 import { SCULTA_RECIPES } from "./scultaRecipes.js";
 const ENVIRONMENT_PRESETS = [
+  ...Object.entries(stages).map(([id,name])=>({id,name,description:name,styleTag:"Gerçekçi 3D",defaultCamPos:[0,1.55,2.4],defaultCamLook:[0,1.3,.25]})),
   {
     id: "gunduz_studio_clean",
     name: "G\xFCnd\xFCz 3B Ofis (Sinema S\u0131cak)",
@@ -241,6 +243,7 @@ const CORE_CATALOG = [
     defaultParams: {}
   },
   // --- MEVCUT MOTOR NESNELERİ ---
+  ...Object.entries(props).map(([id,name])=>({id,name,description:name,kind:"prop",group:"Gerçekçi 3D",sourceBadge:"3D",defaultPosition:[0,0,0],defaultParams:{}})),
   {
     id: "prop_gear_train",
     name: "Dişli düzeneği",

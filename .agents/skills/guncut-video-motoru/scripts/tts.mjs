@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {writeEnvelope} from './envelope.mjs';
 // scripts/tts.mjs — Otomatik Gemini Voice (gemini-3.8-flash-tts) + Opsiyonel Edge TTS & Özel Ses + Altyazı Üretici (v3)
 // Varsayılan: Gemini Voice (gemini-3.8-flash-tts, .env / GEMINI_API_KEY veya gemini-api CLI ile)
 // Hem assets/voice.mp3 hem de tarza uygun captions.json + captions.js üretir.
@@ -56,7 +57,7 @@ function parseArgs(argv) {
  * - roblox: tek kelimelik vurucu tempo (referans Roblox Shorts birebir!)
  */
 function chunkWordsToCaptions(words, style = 'cop-adam') {
-  if (style === 'tarih') {
+  if (['tarih','cinema','realistic_3d'].includes(style)) {
     // Referans tarihi hikaye short stili: 2-4 kelimelik (maks ~24 karakter) kademeli kelime acilimli bloklar
     const cues = [];
     let buf = [];
@@ -84,7 +85,7 @@ function chunkWordsToCaptions(words, style = 'cop-adam') {
       if (!text) continue;
       const gap = buf.length > 0 ? w.start - buf[buf.length - 1].end : 0;
       const wouldExceedChars = buf.length > 0 && charCount + 1 + text.length > 24;
-      const wouldExceedWords = buf.length >= 4;
+      const wouldExceedWords = buf.length >= (style==='tarih'?4:3);
       const bigPause = gap > 0.28;
       if (wouldExceedChars || wouldExceedWords || bigPause) {
         flush();
@@ -679,8 +680,7 @@ async function runGeminiTts({ text, voice, model, delivery, outMp3, projectDir, 
   console.log(`Gemini Voice hazir: ${path.relative(process.cwd(), outMp3)} (${duration.toFixed(2)} sn, ses=${selectedVoice}, tarz=${style})`);
 }
 
-async function main() {
-  const args = parseArgs(process.argv);
+async function main(args) {
   const projectDir = path.resolve(args.project || '.');
   const assetsDir = path.join(projectDir, 'assets');
   const style = detectProjectStyle(projectDir, args.style);
@@ -761,7 +761,14 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+async function generate() {
+  const args = parseArgs(process.argv);
+  await main(args);
+  const file = path.resolve(args.project || '.', 'assets/voice.mp3');
+  if (fs.existsSync(file)) writeEnvelope(file);
+}
+
+generate().catch((err) => {
   console.error('TTS hatasi:', err.message || err);
   process.exit(1);
 });

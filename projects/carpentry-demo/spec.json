@@ -1,0 +1,242 @@
+{
+  "name": "carpentry-demo",
+  "style": "realistic_3d",
+  "width": 1080,
+  "height": 1920,
+  "scenes": [
+    {
+      "duration": 4,
+      "role": "narrator",
+      "environment": "gunduz_studio_clean",
+      "studioMonitor": {
+        "title": "MARANGOZLUK",
+        "subtitle": "GÜNDÜZ",
+        "badge": "ODAK",
+        "hud": true
+      },
+      "objects": [
+        {
+          "catalogId": "char_gunduz",
+          "params": {
+            "speaking": true,
+            "expression": "glow_focus",
+            "gesture": "explain"
+          },
+          "position": [
+            -0.17,
+            0,
+            -1.13
+          ]
+        }
+      ],
+      "cameraKeyframes": [
+        {
+          "t": 0,
+          "pos": [
+            0.15,
+            1.55,
+            2.68
+          ],
+          "look": [
+            -0.02,
+            1.23,
+            -0.72
+          ],
+          "fov": 44
+        },
+        {
+          "t": 4,
+          "pos": [
+            0.09,
+            1.49,
+            2.44
+          ],
+          "look": [
+            -0.02,
+            1.24,
+            -0.72
+          ],
+          "fov": 43
+        }
+      ],
+      "cameraDrift": 0
+    },
+    {
+      "duration": 6,
+      "role": "story",
+      "environment": "realistic_carpentry_shop",
+      "objects": [
+        {
+          "catalogId": "char_deniz",
+          "params": {
+            "action": "carpentry_saw",
+            "outfit": "artisan",
+            "appearance": {
+              "glasses": true
+            }
+          }
+        }
+      ],
+      "disableFramingGuard": false,
+      "cameraDrift": 0,
+      "cameraKeyframes": [
+        {
+          "t": 0,
+          "pos": [
+            -0.6,
+            1.74,
+            2.42
+          ],
+          "look": [
+            0,
+            1.36,
+            0.24
+          ],
+          "fov": 43
+        },
+        {
+          "t": 6,
+          "pos": [
+            -0.47,
+            1.74,
+            2.42
+          ],
+          "look": [
+            0,
+            1.36,
+            0.24
+          ],
+          "fov": 41
+        }
+      ]
+    },
+    {
+      "duration": 4,
+      "role": "story",
+      "environment": "realistic_carpentry_shop",
+      "objects": [
+        {
+          "catalogId": "char_deniz",
+          "params": {
+            "action": "carpentry_hammer",
+            "outfit": "artisan",
+            "appearance": {
+              "glasses": true
+            }
+          }
+        }
+      ],
+      "disableFramingGuard": true,
+      "cameraDrift": 0,
+      "cameraKeyframes": [
+        {
+          "t": 0,
+          "pos": [
+            -0.68,
+            1.57,
+            1.52
+          ],
+          "look": [
+            -0.09,
+            1.16,
+            0.42
+          ],
+          "fov": 43
+        },
+        {
+          "t": 4,
+          "pos": [
+            -0.55,
+            1.57,
+            1.52
+          ],
+          "look": [
+            -0.09,
+            1.16,
+            0.42
+          ],
+          "fov": 41
+        }
+      ]
+    },
+    {
+      "duration": 4,
+      "role": "narrator",
+      "environment": "gunduz_studio_clean",
+      "studioMonitor": {
+        "title": "ÖNCE SABİTLE",
+        "subtitle": "GÜNDÜZ",
+        "badge": "ODAK",
+        "hud": true
+      },
+      "objects": [
+        {
+          "catalogId": "char_gunduz",
+          "params": {
+            "speaking": true,
+            "expression": "victory",
+            "gesture": "thumbs_up"
+          },
+          "position": [
+            -0.17,
+            0,
+            -1.13
+          ]
+        }
+      ],
+      "cameraKeyframes": [
+        {
+          "t": 0,
+          "pos": [
+            -0.24,
+            1.55,
+            2.68
+          ],
+          "look": [
+            -0.02,
+            1.23,
+            -0.72
+          ],
+          "fov": 44
+        },
+        {
+          "t": 4,
+          "pos": [
+            -0.144,
+            1.49,
+            2.44
+          ],
+          "look": [
+            -0.02,
+            1.24,
+            -0.72
+          ],
+          "fov": 43
+        }
+      ],
+      "cameraDrift": 0
+    }
+  ],
+  "captions": [
+    {
+      "start": 0,
+      "end": 4,
+      "text": "Düz bir kesim için ilk adım ne?"
+    },
+    {
+      "start": 4,
+      "end": 10,
+      "text": "Tahtayı mengeneye sabitle ve testereyi çizgi boyunca hareket ettir."
+    },
+    {
+      "start": 10,
+      "end": 14,
+      "text": "Çiviyi kısa darbelerle çak."
+    },
+    {
+      "start": 14,
+      "end": 18,
+      "text": "Unutma, önce tahtayı sabitle."
+    }
+  ]
+}

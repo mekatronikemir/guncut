@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/from-spec.mjs — GünCut proje.json veya Ajan JSON Spec dosyasını doğrudan render edilebilir projeye çevirir.
+import {validateRealisticProject} from '../../../../engine/realisticStory.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,6 +51,8 @@ if (!fs.existsSync(specPath)) {
 }
 
 const project = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+const report=validateRealisticProject(project);
+for(const message of [...report.errors,...report.warnings]) console.warn('WARN',message);
 const slug = slugify(args.slug || project.name || path.basename(specPath, '.json'));
 const style = project.style || 'cinema';
 const quality = args.quality || 'ultra';
@@ -72,7 +75,8 @@ fs.mkdirSync(customModelsDir, { recursive: true });
 // 2. Proje içindeki gömülü customGlbBase64 dosyalarını statik .glb dosyalarına çıkar
 let customIdx = 0;
 for (const sc of project.scenes || []) {
-  for (const obj of sc.objects || []) {
+  for (const obj of [...(sc.objects||[]),...(sc.stage?.props||[]),...(sc.objects||[]).flatMap(o=>Object.values(o.params?.attachProps??o.attachProps??{}))]) {
+    if (!obj) continue;
     if (obj.customGlbBase64) {
       customIdx++;
       const fname = `${slugify(obj.name || obj.id || `custom_${customIdx}`)}.glb`;
@@ -94,7 +98,7 @@ const mappedCaptions = (project.captions || []).map((c) => ({
   start: Number(c.startTime ?? c.start ?? 0),
   end: Number(c.endTime ?? c.end ?? 0),
   text: String(c.text || ''),
-  highlight: Boolean(c.highlight),
+  highlight: Boolean(c.highlight), words:c.words,
 }));
 fs.writeFileSync(
   path.join(projectDir, 'captions.js'),

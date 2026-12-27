@@ -1,3 +1,6 @@
+import { grips } from '../humanActions.js';
+import { props } from '../actionCatalog.js';
+import { actionProp, buildActionSet } from './environments/actionSets.js';
 // engine/cinema/SceneFactory.js — GünCut 3B Sinema Motoru Ortam, Karakter, Nesne, Işık, Sculta GLB ve Animasyon Fabrikası
 // ViewportController.ts'nin %100 UI-bağımsız, deterministik ve headless-render uyumlu saf motor sürümüdür.
 import * as THREE from '../../three.module.js';
@@ -164,7 +167,7 @@ export function createCinemaEnvironment(envId = 'gunduz_studio_clean', opts = {}
     setMonitor = built.setMonitor || null;
   };
 
-  const realisticSet = opts.style === 'realistic_3d' && buildRealisticSet(envId);
+  const realisticSet = opts.style === 'realistic_3d' && (buildActionSet(envId,opts.stage) || buildRealisticSet(envId));
   if (envId === 'realistic_workshop') {
     applyBuilt(buildClockWorkshop());
   } else if (realisticSet) {
@@ -359,6 +362,16 @@ export function createCatalogObject(objSpec, { hideGizmos = true } = {}) {
     }
     case 'char_deniz': {
       const rig = new DenizRig(p);
+      const defaults=grips[p.action]??[];
+      const attachments=p.attachProps??objSpec.attachProps??{};
+      for(const [i,key] of ['rightHand','leftHand'].entries()){
+        const spec=Object.hasOwn(attachments,key)?attachments[key]:{catalogId:defaults[i]};
+        if(!spec)continue;
+        if(spec.catalogId?.startsWith('char_'))throw Error('El soketi yalnızca nesne kabul eder');
+        if(!spec.catalogId&&!spec.customGlbUrl)continue;
+        const prop=createCatalogObject({...spec,position:spec.offset??spec.position,params:{...spec.params,held:true,action:p.action}});
+        rig[key+'Socket'].add(prop.root);
+      }
       built = { root: rig.root, rig };
       break;
     }
@@ -522,6 +535,10 @@ export function createCatalogObject(objSpec, { hideGizmos = true } = {}) {
       break;
     }
     default: {
+      if(Object.hasOwn(props,catalogId)){
+        built={root:actionProp(catalogId,p)};
+        break;
+      }
       const item = findCatalogItem(catalogId);
       const url = objSpec.customGlbUrl || item?.glbUrl;
       if (url) {
@@ -585,6 +602,7 @@ export function updateManagedObjectAnimation(managed, localTime, environmentId =
     rig.update(localTime);
   } else if ((catalogId === 'char_gunduz' || catalogId === 'char_deniz') && rig) {
     let targetExpr = String(p.expression || 'default');
+    if (targetExpr === 'victory' && localTime % 3.8 > 0.65) targetExpr = 'default';
     if (p.lightbulb && targetExpr === 'default') targetExpr = 'idea';
     if (p.questionMark && targetExpr === 'default') targetExpr = 'thinking';
     if (p.headphones && targetExpr === 'default') targetExpr = 'focused';
@@ -602,6 +620,7 @@ export function updateManagedObjectAnimation(managed, localTime, environmentId =
       environmentId === 'cinematic_library_cafe';
     rig.applySeatedNarrator(localTime, {
       speaking: Boolean(p.speaking),
+      action:p.action, actionTarget:p.actionTarget, handSide:p.handSide,
       poseMode: p.poseMode,
       mouthOpen: p.mouthOpen ?? null,
       gesture: String(p.gesture || (catalogId === 'char_deniz' ? 'idle' : 'explain')),

@@ -712,6 +712,20 @@ def diagnose_one(video_path: str):
     ev = vis.pop("_event_frames")
     defects = analyze_frame_defects(rgb, luma, ev["trans_mask"], used_fps)
     vis.update(defects)
+    spec_file = Path(video_path).parent / "spec.json"
+    if spec_file.is_file():
+        project = json.loads(spec_file.read_text(encoding="utf-8"))
+        if project.get("style") == "realistic_3d":
+            cursor = 0
+            bloom = []
+            for shot in project.get("scenes", []):
+                end = cursor + float(shot.get("duration", 4))
+                if shot.get("role") == "narrator":
+                    for i in range(round(cursor * used_fps), min(len(luma), round(end * used_fps)), 3):
+                        if bloom_cluster(luma[i]):
+                            bloom.append(round(i / used_fps, 2))
+                cursor = end
+            vis["bloom_times"] = bloom
     aud = analyze_audio(video_path, ev, used_fps)
     return {
         "file": os.path.basename(video_path),
@@ -785,8 +799,29 @@ def print_comparison_table(results):
             print(f"[!] Görsel Kusur Tespiti ({r['file']}): " + " | ".join(notes))
 
 
+def bloom_cluster(luma):
+    """Check for a contiguous 4x4 white core in the portrait face region."""
+    h, w = luma.shape
+    face = luma[h//4:h//2, w//3:2*w//3]
+    return bool(np.any(np.lib.stride_tricks.sliding_window_view(face > 248, (4, 4)).all(axis=(-1, -2))))
+
+
+def check_snapshots(files):
+    failures = []
+    for file in files:
+        raw = subprocess.check_output(["ffmpeg", "-v", "error", "-i", file, "-frames:v", "1",
+                                       "-vf", "scale=360:640:flags=area", "-pix_fmt", "gray", "-f", "rawvideo", "-"])
+        if bloom_cluster(np.frombuffer(raw, dtype=np.uint8).reshape(640, 360)):
+            failures.append(file)
+    if failures:
+        raise SystemExit("FAIL: Yüz bölgesinde beyaz piksel kümesi " + ", ".join(failures))
+    print("PASS: Aşırı parlaklık kontrolü", len(files))
+
+
 def main():
     args = sys.argv[1:]
+    if args[:1] == ["--snapshots"]:
+        return check_snapshots(args[1:])
     json_out = None
     files = []
     i = 0
@@ -804,9 +839,17 @@ def main():
 
     results = [diagnose_one(f) for f in files]
     print_comparison_table(results)
+    for result in results:
+        if "bloom_times" in result["visual"]:
+            print("Yüz parlaklık kontrolü", result["visual"]["bloom_times"] or "PASS")
+            print("True peak", result["loudness"]["tp"], "dBTP")
     if json_out:
         Path(json_out).write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nJSON rapor kaydedildi: {json_out}")
+
+
+    if any(r["visual"].get("bloom_times") for r in results):
+        raise SystemExit("FAIL: Yüz bölgesinde aşırı parlaklık")
 
 
 if __name__ == "__main__":

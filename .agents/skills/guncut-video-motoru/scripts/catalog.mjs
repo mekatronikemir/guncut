@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // scripts/catalog.mjs — Ajanların motorun tüm ortam, sinema paketi, karakter, animasyon, prop, ışık ve Sculta 3B model kataloğunu tek komutla görmesini sağlar.
+import {ACTION_LIBRARY} from '../../../../engine/humanActions.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -47,6 +48,8 @@ const catalog = {
     description: c.description,
     defaultParams: c.defaultParams,
   })),
+  humanActions:Object.keys(ACTION_LIBRARY),
+  humanOutfits:['casual','artisan','waiter','student','chef','office','lab'],
   gunduzAnimations: {
     expressions: ['default', 'happy', 'talking', 'focused', 'glow_focus', 'idea', 'thinking', 'victory', 'smug', 'sad', 'panic'],
     gestures: ['explain', 'point_screen', 'open_hands', 'chin_think', 'desk_lean', 'thumbs_up', 'panic_head', 'hold_pen', 'hold_phone', 'wave'],

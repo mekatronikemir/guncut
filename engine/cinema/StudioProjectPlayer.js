@@ -10,7 +10,7 @@ import {
   updateManagedObjectAnimation,
 } from './SceneFactory.js';
 import { resolveAssetUrl, setAssetBaseUrl } from './assetPaths.js';
-import { resolveCast } from '../realisticStory.js';
+import { resolveCast, validateRealisticProject } from '../realisticStory.js';
 import { applyCameraTrack } from '../camera.js';
 
 /**
@@ -30,13 +30,29 @@ export async function runStudioProject(project, opts = {}) {
 
   // 1. Gündüz ifade dokularını & 3B heykeli Frame 0 öncesi yükle
   const style = project.style || 'cinema';
-  const scenes = (project.scenes || []).map(sc => resolveCast(style, sc));
+  const report = validateRealisticProject(project);
+  report.warnings.forEach((msg) => console.warn(msg));
+  if (report.errors.length) throw Error(report.errors.join(' '));
+  const scenes = (project.scenes || []).map((sc) => resolveCast(style, sc));
+  let narrationLevel = opts.narrationLevel;
+  if (!narrationLevel && scenes.some((sc) => sc.objects.some((o) => o.params?.speaking))) {
+    try {
+      const res = await fetch(resolveAssetUrl('voice_envelope.json'));
+      if (res.ok) {
+        const { fps, levels } = await res.json();
+        if (fps > 0 && Array.isArray(levels)) narrationLevel = (t) => levels[Math.floor(t * fps)] ?? 0;
+      }
+    } catch {
+      /* Silent previews use procedural speech. */
+    }
+  }
   const neededExpressions = new Set();
   for (const sc of scenes) {
     for (const o of sc.objects) {
       if ((o.catalogId || o.id) !== 'char_gunduz') continue;
       const p = o.params || {};
       neededExpressions.add(String(p.expression || 'default'));
+      if (p.expression === 'victory') neededExpressions.add('default');
       if (p.headphones) neededExpressions.add('focused');
       if (p.questionMark) neededExpressions.add('thinking');
       if (p.lightbulb) neededExpressions.add('idea');
@@ -55,6 +71,7 @@ export async function runStudioProject(project, opts = {}) {
           end: Number(c.endTime ?? c.end ?? 0),
           text: String(c.text || ''),
           highlight: Boolean(c.highlight),
+          words: c.words,
         }));
 
   const width = Number(project.width || 1080);
@@ -78,20 +95,46 @@ export async function runStudioProject(project, opts = {}) {
     cursor = end;
 
     const narrator = sc.role === 'narrator';
+    const actor = sc.objects.find((o) => o.params?.action)?.params;
     const env = createCinemaEnvironment(sc.environment || 'gunduz_studio_clean', {
       style: narrator && style === 'realistic_3d' ? 'cinema' : style,
+      stage: {
+        ...sc.stage,
+        action: actor?.action,
+        workSurface: actor?.actionTarget?.workSurface ?? sc.stage?.workSurface,
+      },
       studioMonitor: sc.studioMonitor || null,
       backgroundColor: sc.backgroundColor || null,
       renderer: director.renderer,
     });
 
     const managedObjects = [];
-    for (const spec of sc.objects) {
+    for (let spec of [...sc.objects, ...(sc.stage?.props ?? [])]) {
+      if (spec.params?.action)
+        spec = {
+          ...spec,
+          params: {
+            ...spec.params,
+            actionTarget: { duration: dur, workSurface: sc.stage?.workSurface, ...spec.params.actionTarget },
+          },
+        };
+      if (
+        narrator &&
+        spec.position &&
+        (/^(prop_|glb_custom|sculta_)/.test(spec.catalogId || spec.id) || spec.customGlbUrl)
+      ) {
+        const [x, y, z] = spec.position;
+        if (x >= 0.22 && x <= 0.65 && z > -0.55) spec = { ...spec, position: [-0.51, y, z] };
+      }
       const m = createCatalogObject(spec, { hideGizmos: true });
       env.scene.add(m.root);
       managedObjects.push(m);
     }
 
+    const animations = [];
+    env.scene.traverse((o) => {
+      if (o.isGroup && o.userData.actionProp) animations.push(o);
+    });
     const camera = new THREE.PerspectiveCamera(44, width / height, 0.08, 180);
     if (style === 'realistic_3d') {
       camera.position.set(0.26, 1.55, narrator ? 1.93 : 2.48);
@@ -99,7 +142,7 @@ export async function runStudioProject(project, opts = {}) {
     }
     const kfs = Array.isArray(sc.cameraKeyframes) ? sc.cameraKeyframes : [];
     const drift = sc.cameraDrift ?? 0.022;
-    const fadeMode = i === 0 ? 'cut' : (sc.transitionIn || 'cut');
+    const fadeMode = i === 0 ? 'cut' : sc.transitionIn || 'cut';
     const fadeIn = i === 0 ? 0 : Number(sc.transitionDuration || 0);
 
     director.addShot({
@@ -110,6 +153,7 @@ export async function runStudioProject(project, opts = {}) {
       fadeMode,
       environment: sc.environment || 'gunduz_studio_clean',
       role: sc.role,
+      hud: sc.studioMonitor?.hud ? { text: sc.studioMonitor.title, color: sc.studioMonitor.accent } : null,
       disableFramingGuard: sc.disableFramingGuard === true,
       cinema: sc.cinema,
       hdri: env.hdriId,
@@ -123,19 +167,24 @@ export async function runStudioProject(project, opts = {}) {
           });
         }
         for (const m of managedObjects) {
-          if ((m.data.catalogId || m.data.id) === 'char_gunduz' && opts.narrationLevel) {
-            const level = opts.narrationLevel(start + localT);
+          if (
+            narrationLevel &&
+            m.data.params?.speaking &&
+            ['char_gunduz', 'char_deniz'].includes(m.data.catalogId || m.data.id)
+          ) {
+            const level = narrationLevel(start + localT);
             const data = { ...m.data, params: { ...m.data.params, mouthOpen: level } };
             updateManagedObjectAnimation({ ...m, data }, localT, env.environmentId);
           } else {
             updateManagedObjectAnimation(m, localT, env.environmentId);
           }
         }
+        for (const obj of animations) obj.update(localT);
         if (kfs.length > 0) {
           applyCameraTrack(camera, kfs, localT, {
             drift,
             seed: i + 1,
-            autoSpeedRamp: true,
+            autoSpeedRamp: sc.autoSpeedRamp ?? !(style === 'realistic_3d' && (actor || sc.studioMonitor)),
           });
         }
       },
