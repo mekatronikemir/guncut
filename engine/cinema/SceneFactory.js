@@ -257,7 +257,10 @@ export function createCatalogObject(objSpec, { hideGizmos = true } = {}) {
       const url = objSpec.customGlbUrl || item?.glbUrl;
       if (url) {
         const isGunduzSculpt = catalogId === 'char_gunduz_sculta_glb';
-        const isExternal = catalogId === 'glb_custom';
+        const isExternal =
+          catalogId === 'glb_custom' ||
+          String(catalogId || '').startsWith('polyhaven_') ||
+          String(url).includes('models/polyhaven/');
         const holder = loadCinemaGlb(url, {
           outline: Boolean(p.outline),
           isGunduzSculpt,

@@ -38,7 +38,14 @@ npm run new-short -- benim-videom 45 --style cinema
 # Mevcut bir proje.json dosyasını doğrudan projeye çevir
 npm run from-spec -- --spec yol/proje.json --slug benim-videom
 
-# Yeni 3B Sculta nesnesi üret
+# 3 kademeli 3B nesne çözümle (Yerel Assets -> Poly Haven CC0 API -> Sculta WASM fallback)
+npm run resolve-asset -- "vintage fener" --project projects/benim-videom
+
+# Doğrudan Poly Haven CC0 araması veya indirmesi (models | textures | hdris)
+npm run polyhaven -- search "lantern" --type models
+npm run polyhaven -- fetch Lantern_01 --type models --res 1k --project projects/benim-videom
+
+# Poly Haven'da yoksa yeni 3B Sculta nesnesi üret
 npm run sculta-build -- --code model.sculta --out projects/benim-videom/assets/models/custom/model.glb
 
 # Seslendirme (varsayılan: Gemini Voice — .env içinde GEMINI_API_KEY gerektirir) + altyazı ve stereo SFX/BGM üret

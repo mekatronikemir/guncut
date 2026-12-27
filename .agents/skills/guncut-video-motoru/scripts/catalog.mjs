@@ -14,6 +14,11 @@ const scultaManifest = fs.existsSync(scultaManifestPath)
   ? JSON.parse(fs.readFileSync(scultaManifestPath, 'utf8'))
   : [];
 
+const polyhavenManifestPath = path.join(repoRoot, 'engine', 'assets', 'models', 'polyhaven', 'manifest.json');
+const polyhavenManifest = fs.existsSync(polyhavenManifestPath)
+  ? JSON.parse(fs.readFileSync(polyhavenManifestPath, 'utf8'))
+  : [];
+
 const hdriDir = path.join(repoRoot, 'engine', 'assets', 'textures', 'hdri');
 const hdris = fs.existsSync(hdriDir)
   ? fs.readdirSync(hdriDir).filter((f) => f.endsWith('.hdr')).map((f) => f.replace(/\.hdr$/, ''))
@@ -72,6 +77,15 @@ const catalog = {
     parts: m.parts,
     faces: m.faces,
     watertight: m.watertight,
+  })),
+  polyhavenModels: polyhavenManifest.map((m) => ({
+    catalogId: m.catalogId || `polyhaven_${m.id}`,
+    id: m.id,
+    name: m.name,
+    categories: m.categories || [],
+    assetUrl: m.assetUrl,
+    resolution: m.resolution || '1k',
+    license: m.license || 'CC0',
   })),
 };
 

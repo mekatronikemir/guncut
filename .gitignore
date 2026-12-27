@@ -10,6 +10,8 @@ projects/*/lib/
 projects/*/assets/textures/
 projects/*/assets/models/sculta/
 projects/*/assets/models/deniz/
+projects/*/assets/models/polyhaven/
+engine/assets/models/polyhaven/.index-*.json
 projects/*/assets/fonts/
 projects/*/assets/gunduz/
 projects/*/assets/*.wav

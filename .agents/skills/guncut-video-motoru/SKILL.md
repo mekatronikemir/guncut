@@ -76,11 +76,21 @@ npm run new-short -- <proje-slug> 60 --style cinema
   npm run from-spec -- --spec <yol/proje.json> --slug <proje-slug>
   ```
 
-### 2. Opsiyonel: Hikâyeye Özel Yeni 3B Nesne Üret (Sculta WASM)
-Katalogda olmayan özel bir nesneye ihtiyaç duyarsan `.sculta` koduyla anında su geçirmez `.glb` üret:
+### 2. 3 Kademeli 3B Model Çözümleme (Yerel Assets → Poly Haven CC0 API → Sculta WASM)
+Hikâyede ihtiyaç duyduğun her 3B nesne için **mutlaka önce `resolve-asset` çalıştır**:
+```powershell
+npm run resolve-asset -- "<nesne adı>" --project projects/<proje-slug>
+```
+Bu komut 3 kademeyi sırayla otomatik yürütür:
+1. **Kademe 1 — Yerel Assets (`FOUND_LOCAL`):** Önce `engine/assets/models/` (Sculta + daha önce indirilmiş Poly Haven önbelleği + proje `custom` klasörü) içinde arar.
+2. **Kademe 2 — Poly Haven CC0 API (`DOWNLOADED_POLYHAVEN`):** Yerelde yoksa ücretsiz, API anahtarsız **Poly Haven CC0 API**'sinde (`https://api.polyhaven.com`) arar, eşleşen fotogerçekçi PBR `.gltf` + `.bin` + dokuları indirip hem `engine/assets/models/polyhaven/` önbelleğine hem de proje klasörüne kopyalar.
+3. **Kademe 3 — Sculta WASM Fallback (`FALLBACK_SCULTA`):** Poly Haven'da da uygun model yoksa kendi su geçirmez `.glb` modelini Sculta WASM ile üretirsin:
 ```powershell
 npm run sculta-build -- --code <tarif.sculta> --out projects/<proje-slug>/assets/models/custom/<nesne>.glb
 ```
+> İsteğe bağlı doğrudan Poly Haven araması/indirmesi (model, PBR doku veya HDRI):
+> `npm run polyhaven -- search "<sorgu>" --type models|textures|hdris`
+> `npm run polyhaven -- fetch <assetId> --type models|textures|hdris --res 1k --project projects/<proje-slug>`
 
 ### 3. Otomatik Gemini Voice Seslendirme ve Altyazı
 Varsayılan seslendirme motoru **Gemini Voice (`gemini-3.8-flash-tts`)**'tur (`.env` dosyasındaki `GEMINI_API_KEY` veya `gemini-api` CLI ile otomatik çalışır):

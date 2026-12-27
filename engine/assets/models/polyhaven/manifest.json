@@ -1,0 +1,30 @@
+[
+  {
+    "id": "Lantern_01",
+    "catalogId": "polyhaven_Lantern_01",
+    "name": "Lantern 01",
+    "categories": [
+      "props",
+      "lighting"
+    ],
+    "tags": [
+      "prop",
+      "metal",
+      "glass",
+      "lantern",
+      "antique",
+      "vintage",
+      "hurricane",
+      "lamp",
+      "bronze",
+      "oldfashioned",
+      "brass",
+      "copper"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Lantern_01/Lantern_01_1k.gltf",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Lantern_01",
+    "downloadedAt": "2026-12-27T21:01:04.695Z"
+  }
+]

@@ -11,6 +11,8 @@
     "tts": "node .agents/skills/guncut-video-motoru/scripts/tts.mjs",
     "synth-audio": "node .agents/skills/guncut-video-motoru/scripts/audio-synth.mjs",
     "sculta-build": "node .agents/skills/guncut-video-motoru/scripts/sculta-build.mjs",
+    "polyhaven": "node .agents/skills/guncut-video-motoru/scripts/polyhaven.mjs",
+    "resolve-asset": "node .agents/skills/guncut-video-motoru/scripts/polyhaven.mjs resolve",
     "catalog": "node .agents/skills/guncut-video-motoru/scripts/catalog.mjs",
     "render": "node .agents/skills/guncut-video-motoru/scripts/render.mjs",
     "master": "node .agents/skills/guncut-video-motoru/scripts/master.mjs",
