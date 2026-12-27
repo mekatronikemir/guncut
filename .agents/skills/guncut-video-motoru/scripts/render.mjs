@@ -86,7 +86,7 @@ if (args.snapshot) {
   const before=Date.now();
   run(npxCmd, ['hyperframes', 'snapshot', '--at', times, '--output', outDir], projectDir);
   if(spec?.style==='realistic_3d'){
-    const frames=fs.readdirSync(outDir).filter(f=>/\.(png|jpg|jpeg|webp)$/i.test(f))
+    const frames=fs.readdirSync(outDir).filter(f=>f!=="contact-sheet.jpg" && /\.(png|jpg|jpeg|webp)$/i.test(f))
       .map(f=>path.join(outDir,f)).filter(f=>fs.statSync(f).mtimeMs>=before-1);
     if(!frames.length)throw Error('Snapshot bulunamadı');
     run('python',[path.join(__dirname,'diagnose.py'),'--snapshots',...frames],repoRoot);
