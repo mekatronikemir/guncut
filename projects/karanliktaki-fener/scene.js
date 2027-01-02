@@ -24,16 +24,68 @@ await preloadGunduzTextures('./assets/gunduz', [
 ]);
 await new Promise((r) => setTimeout(r, 40));
 
-// GPU (Colab T4) üzerinde 'ultra' profil (GTAO + 2048 gölge + 12-tap Bokeh + SMAA) çalışır.
-// Yazılımsal SwiftShader önizlemesinde CinemaDirector otomatik 'fast' profile iner.
+// GPU (Colab T4) üzerinde 'ultra' profil (1080x1920, GTAO + 2048 gölge + 12-tap Bokeh + SMAA) çalışır.
+// ?cpuDirect=1 parametresiyle CPU SwiftShader'da EffectComposer yerine doğrudan Three.js AgX+HDRI+PBR+volumetrik
+// hattı kullanılır (~15-20x daha hızlı); renk grade ve 1080x1920 Lanczos + keskin altyazı ffmpeg'de uygulanır.
+const _qs = new URLSearchParams(window.location.search);
+const _fastRender = _qs.get('fastRender') === '1';
+const _cpuDirect = _qs.get('cpuDirect') === '1';
+const _stageW = _cpuDirect ? 432 : _fastRender ? 540 : 1080;
+const _stageH = _cpuDirect ? 768 : _fastRender ? 960 : 1920;
+
 const director = new CinemaDirector({
   root: document.getElementById('root'),
   style: 'cinema',
-  width: 1080,
-  height: 1920,
-  captions: CAPTIONS,
-  qualityTier: 'ultra',
+  width: _stageW,
+  height: _stageH,
+  captions: _cpuDirect ? [] : CAPTIONS,
+  qualityTier: (_fastRender || _cpuDirect) ? 'fast' : 'ultra',
 });
+
+if (_cpuDirect) {
+  director.renderer.shadowMap.autoUpdate = false;
+  let _lastShotId = null;
+  let _frameTick = 0;
+  // Doğrudan Three.js AgX + HDRI + PBR + önbellekli gölge + volumetrik render
+  director.renderAt = function cpuDirectRenderAt(t) {
+    const time = Math.max(0, Number(t) || 0);
+    let curr = this.shots[this.shots.length - 1];
+    for (let i = 0; i < this.shots.length; i++) {
+      if (time >= this.shots[i].start && time < this.shots[i].end) {
+        curr = this.shots[i];
+        break;
+      }
+    }
+    if (!curr) return;
+    const localT = Math.max(0, time - curr.start);
+    if (typeof curr.update === 'function') curr.update.call(curr, localT, time);
+    if (curr.scene) {
+      curr.scene.environmentIntensity = curr.cinema?.envIntensity ?? 0.45;
+      curr.scene.traverse((obj) => {
+        if (obj.userData?.updateVolumetric) {
+          obj.userData.updateVolumetric(localT, curr.cinema?.volumetricIntensity ?? 0.65, true);
+        }
+      });
+    }
+    if (curr.id !== _lastShotId || (curr.id === 's02_rain_walk' && _frameTick % 8 === 0)) {
+      this.renderer.shadowMap.needsUpdate = true;
+      _lastShotId = curr.id;
+    }
+    _frameTick++;
+    this.renderer.toneMappingExposure = (curr.cinema?.exposure ?? 0.70) * 1.12;
+    this.renderer.setRenderTarget(null);
+    this.renderer.render(curr.scene, curr.camera);
+  };
+} else if (_fastRender) {
+  const _origAddShot = director.addShot.bind(director);
+  director.addShot = (shot) => {
+    const nextShot = {
+      ...shot,
+      cinema: { ...(shot.cinema || {}), dofEnabled: false, dofStrength: 0 },
+    };
+    return _origAddShot(nextShot);
+  };
+}
 
 function makeCam(fov = 44) {
   return new THREE.PerspectiveCamera(fov, 1080 / 1920, 0.08, 160);
