@@ -8,7 +8,7 @@
 // Yerel yön: +Z kameraya bakar; tüm sahneler, kameralar ve ShortDirector.guardCharacterFraming ile %100 uyumludur.
 
 import * as THREE from '../three.module.js';
-import { GLTFLoader } from './vendor/three-addons.js';
+import { GLTFLoader, MeshoptDecoder } from './vendor/three-addons.js';
 import {
   addToothFlattenMorph,
   create3DHeadAccessories,
@@ -41,6 +41,15 @@ const _loadedImages = new Map();
 const _loadedSculptTemplates = new Map();
 const _sculptLoadPromises = new Map();
 const _gltfLoader = new GLTFLoader();
+if (MeshoptDecoder) _gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+const _deskTmp = new THREE.Vector3();
+const _deskCheckPoints = [
+  ['elbow', new THREE.Vector3(0, 0, 0), 0.115],
+  ['elbow', new THREE.Vector3(0, -0.22, 0), 0.125],
+  ['hand', new THREE.Vector3(0, -0.075, 0.01), 0.095],
+  ['hand', new THREE.Vector3(0, -0.175, 0.015), 0.045],
+];
+const _anchorScale = new THREE.Vector3();
 
 function clamp01(v) {
   return Math.max(0, Math.min(1, v));
@@ -918,24 +927,18 @@ export class GunduzRig {
   }
 
   enforceDeskClearance(deskTopY) {
-    const tmp = new THREE.Vector3();
-    const checkPoints = [
-      ['elbow', new THREE.Vector3(0, 0, 0), 0.115],
-      ['elbow', new THREE.Vector3(0, -0.22, 0), 0.125],
-      ['hand', new THREE.Vector3(0, -0.075, 0.01), 0.095],
-      ['hand', new THREE.Vector3(0, -0.175, 0.015), 0.045],
-    ];
-
+    this.root.updateMatrixWorld(true);
     for (const arm of [this.leftArm, this.rightArm]) {
       for (let iter = 0; iter < 14; iter++) {
-        this.root.updateMatrixWorld(true);
+        if (iter > 0) arm.shoulder.updateMatrixWorld(true);
         let worstPenetration = 0;
         let elbowPenetration = 0;
 
-        for (const [nodeKey, localOff, clearance] of checkPoints) {
+        for (let i = 0; i < _deskCheckPoints.length; i++) {
+          const [nodeKey, localOff, clearance] = _deskCheckPoints[i];
           const node = arm[nodeKey];
-          tmp.copy(localOff).applyMatrix4(node.matrixWorld);
-          const pen = deskTopY + clearance - tmp.y;
+          _deskTmp.copy(localOff).applyMatrix4(node.matrixWorld);
+          const pen = deskTopY + clearance - _deskTmp.y;
           if (pen > worstPenetration) worstPenetration = pen;
           if (nodeKey === 'elbow' && pen > elbowPenetration) elbowPenetration = pen;
         }
@@ -956,19 +959,21 @@ export class GunduzRig {
   }
 
   getFramingAnchorsWorld() {
-    const scl = new THREE.Vector3();
-    this.root.getWorldScale(scl);
-    const s = Math.max(0.05, Math.abs(scl.y));
+    this.root.getWorldScale(_anchorScale);
+    const s = Math.max(0.05, Math.abs(_anchorScale.y));
 
     const footPos = new THREE.Vector3();
     const pelvisPos = new THREE.Vector3();
     this.root.getWorldPosition(footPos);
     this.pelvis.getWorldPosition(pelvisPos);
 
-    const chestPos = pelvisPos.clone().add(new THREE.Vector3(0, 0.28 * s, 0));
-    const headCenterPos = pelvisPos.clone().add(new THREE.Vector3(0, 0.72 * s, 0));
+    const chestPos = pelvisPos.clone();
+    chestPos.y += 0.28 * s;
+    const headCenterPos = pelvisPos.clone();
+    headCenterPos.y += 0.72 * s;
     const topExtra = this._currentExpr === 'idea' ? 1.54 : 1.40;
-    const topPos = pelvisPos.clone().add(new THREE.Vector3(0, topExtra * s, 0));
+    const topPos = pelvisPos.clone();
+    topPos.y += topExtra * s;
 
     const sideRadius = 0.62 * s;
     return { footPos, pelvisPos, chestPos, headCenterPos, topPos, sideRadius };

@@ -1,7 +1,7 @@
 // engine/cinema/SceneFactory.js — GünCut 3B Sinema Motoru Ortam, Karakter, Nesne, Işık, Sculta GLB ve Animasyon Fabrikası
 // ViewportController.ts'nin %100 UI-bağımsız, deterministik ve headless-render uyumlu saf motor sürümüdür.
 import * as THREE from '../../three.module.js';
-import { GLTFLoader, RectAreaLightUniformsLib } from '../vendor/three-addons.js';
+import { GLTFLoader, MeshoptDecoder, RectAreaLightUniformsLib } from '../vendor/three-addons.js';
 import { resolveAssetUrl } from './assetPaths.js';
 import { getImmediateFallbackEnv, loadHdriEnvironment, waitAllPendingTextures } from './pbrTextures.js';
 import { normalizeExternalGlb, upgradeGlbMaterials } from './materialUpgrader.js';
@@ -25,6 +25,9 @@ import { findCatalogItem } from '../modelCatalog.js';
 const DEG2RAD = Math.PI / 180;
 let _rectAreaReady = false;
 const _gltfLoader = new GLTFLoader();
+if (MeshoptDecoder) {
+  _gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+}
 const _gltfCache = new Map();
 const _pendingGlbs = new Set();
 
@@ -36,39 +39,44 @@ export function ensureRectAreaLights() {
 }
 
 /**
- * Bir GLB dosyasını (hazır Sculta veya özel yol) yükler, PBR materyallerini yükseltir
- * ve yükleme tamamlanana kadar promise'i bekletme havuzuna ekler.
+ * Bir GLB dosyasını (hazır Sculta, Poly Haven Meshopt/WebP veya özel yol) yükler,
+ * PBR materyallerini tek seferde yükseltir ve klonlamayı hafıza dostu önbellekten yapar.
  */
 export function loadCinemaGlb(url, { outline = false, isGunduzSculpt = false, isExternal = false, envMapIntensity = 1.2 } = {}) {
   const resolvedUrl = resolveAssetUrl(url);
   const holder = new THREE.Group();
+  const cacheKey = `${resolvedUrl}|${isGunduzSculpt ? 1 : 0}|${isExternal ? 1 : 0}|${envMapIntensity}`;
 
-  let basePromise = _gltfCache.get(resolvedUrl);
+  let basePromise = _gltfCache.get(cacheKey);
   if (!basePromise) {
-    basePromise = new Promise((resolve, reject) => {
-      _gltfLoader.load(
-        resolvedUrl,
-        (gltf) => resolve(gltf.scene),
-        undefined,
-        (err) => reject(err)
-      );
-    });
-    _gltfCache.set(resolvedUrl, basePromise);
+    basePromise = (async () => {
+      if (MeshoptDecoder?.ready) await MeshoptDecoder.ready;
+      const gltf = await new Promise((resolve, reject) => {
+        _gltfLoader.load(resolvedUrl, resolve, undefined, reject);
+      });
+      const tpl = gltf.scene;
+      upgradeGlbMaterials(tpl, { isGunduzSculpt, envMapIntensity });
+      if (isExternal) {
+        normalizeExternalGlb(tpl, 1.25);
+      } else {
+        const box = new THREE.Box3().setFromObject(tpl);
+        if (Number.isFinite(box.min.y)) {
+          tpl.position.y -= box.min.y;
+        }
+      }
+      tpl.traverse((node) => {
+        if (node.isMesh) {
+          node.frustumCulled = true;
+        }
+      });
+      return tpl;
+    })();
+    _gltfCache.set(cacheKey, basePromise);
   }
 
   const job = basePromise
     .then((template) => {
       const clone = template.clone(true);
-      upgradeGlbMaterials(clone, { isGunduzSculpt, envMapIntensity });
-
-      if (isExternal) {
-        normalizeExternalGlb(clone, 1.25);
-      } else {
-        const box = new THREE.Box3().setFromObject(clone);
-        if (Number.isFinite(box.min.y)) {
-          clone.position.y -= box.min.y;
-        }
-      }
       holder.add(clone);
       return holder;
     })

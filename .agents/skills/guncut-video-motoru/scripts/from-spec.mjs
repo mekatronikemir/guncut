@@ -52,7 +52,7 @@ if (!fs.existsSync(specPath)) {
 const project = JSON.parse(fs.readFileSync(specPath, 'utf8'));
 const slug = slugify(args.slug || project.name || path.basename(specPath, '.json'));
 const style = project.style || 'cinema';
-const quality = args.quality || 'ultra';
+const quality = args.quality || 'balanced';
 const totalDuration = Number(
   (project.scenes || []).reduce((sum, s) => sum + Math.max(0.2, Number(s.duration || 4)), 0).toFixed(2)
 ) || 10;

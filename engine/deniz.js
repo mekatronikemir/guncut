@@ -1,7 +1,7 @@
 // Deniz uses the same absolute-time controls as GunduzRig. Each shot owns its pose.
 import * as T from '../three.module.js';
 import { gearPose } from './cinema/gearTrain.js';
-import { GLTFLoader } from './vendor/three-addons.js';
+import { GLTFLoader, MeshoptDecoder } from './vendor/three-addons.js';
 import { resolveAssetUrl } from './cinema/assetPaths.js';
 import { createPbrMaterial } from './cinema/pbrTextures.js';
 
@@ -9,6 +9,8 @@ const V = T.Vector3;
 const up = new V(0, 1, 0);
 const { sin, cos, exp, abs, PI } = Math;
 const heads = new Map();
+const _denizLoader = new GLTFLoader();
+if (MeshoptDecoder) _denizLoader.setMeshoptDecoder(MeshoptDecoder);
 
 function add(parent, node, x = 0, y = 0, z = 0) {
   node.position.set(x, y, z);
@@ -60,7 +62,7 @@ async function loadHead() {
   const url = resolveAssetUrl('models/deniz/base.glb');
   if (!heads.has(url)) {
     heads.set(url, Promise.all([
-      new GLTFLoader().loadAsync(url),
+      _denizLoader.loadAsync(url),
       new T.TextureLoader().loadAsync(resolveAssetUrl('models/deniz/skin.jpg')),
     ]).then(([gltf, map]) => {
       map.colorSpace = T.SRGBColorSpace;

@@ -227,19 +227,22 @@ function buildGunduzCinemaOffice(presetId, monitorCfg) {
     emissiveIntensity: cfg.coveIntensity,
     roughness: 0.2
   });
+  const backingGeo = new THREE.BoxGeometry(1.36, roomH, 0.03);
+  const slatGeo = createBeveledBox(0.062, roomH - 0.14, 0.044, 6e-3, 2);
+  const ledGeo = new THREE.BoxGeometry(0.018, roomH - 0.4, 0.012);
   for (const s of [-1, 1]) {
-    const backing = new THREE.Mesh(new THREE.BoxGeometry(1.36, roomH, 0.03), feltMat);
+    const backing = new THREE.Mesh(backingGeo, feltMat);
     backing.position.set(s * 2.24, roomH / 2, -roomD / 2 + 0.02);
     backing.receiveShadow = true;
     group.add(backing);
     for (let i = 0; i < 9; i++) {
-      const slat = new THREE.Mesh(createBeveledBox(0.062, roomH - 0.14, 0.044, 6e-3, 2), slatMat);
+      const slat = new THREE.Mesh(slatGeo, slatMat);
       slat.position.set(s * (1.64 + i * 0.148), roomH / 2, -roomD / 2 + 0.052);
       slat.castShadow = true;
       slat.receiveShadow = true;
       group.add(slat);
     }
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.018, roomH - 0.4, 0.012), ledStripMat);
+    const led = new THREE.Mesh(ledGeo, ledStripMat);
     led.position.set(s * 1.54, roomH / 2, -roomD / 2 + 0.032);
     group.add(led);
   }

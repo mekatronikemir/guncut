@@ -41,6 +41,7 @@ Bu motor, **GünCut 3B Sinema Stüdyosunun** tüm görsel, karakter, nesne, ış
 - **5 Hazır Sinema Renk Paketi (`cinema.look`):** `dramatic_film`, `noir_night`, `golden_cinema`, `clean_studio`, `natural_raw`
 - **3B Karakterler:** `char_gunduz` *(360° tam 3B heykel iskeletli Gündüz v4 — 9 ifade, 10 jest, lip-sync, salınan püskül, 3B ampul/kulaklık/?, el aksesuarları)*, `char_deniz` *(gerçekçi hikâye oyuncusu)*, `char_gunduz_sculta_glb`
 - **5 Sinematik Işık Kaynağı:** `light_spot_beam`, `light_softbox`, `light_warm_lamp`, `light_point`, `light_rim`
+- **50 Hazır Açık Kaynaklı CC0 3B `.glb` Model (Poly Haven CC0, Meshopt + WebP Optimize):** `polyhaven_Camera_01`, `polyhaven_vintage_video_camera`, `polyhaven_Television_01`, `polyhaven_boombox`, `polyhaven_cassette_player`, `polyhaven_security_camera_01`, `polyhaven_alarm_clock_01`, `polyhaven_mantel_clock_01`, `polyhaven_vintage_pocket_watch`, `polyhaven_desk_lamp_arm_01`, `polyhaven_CashRegister_01`, `polyhaven_modern_arm_chair_01`, `polyhaven_sofa_02`, `polyhaven_wooden_table_02`, `polyhaven_metal_office_desk`, `polyhaven_Lantern_01`, `polyhaven_brass_candleholders`, `polyhaven_street_lamp_01`, `polyhaven_Drill_01`, `polyhaven_metal_tool_chest`, `polyhaven_chess_set`, `polyhaven_marble_bust_01`, `polyhaven_treasure_chest`, `polyhaven_vintage_suitcase`, `polyhaven_seadogs_compass`, `polyhaven_tea_set_01`, `polyhaven_potted_plant_02`, `polyhaven_fern_02`, `polyhaven_tree_small_02`, `polyhaven_fire_hydrant` ve daha fazlası (tam liste: `npm run catalog`).
 - **14 Hazır Sculta 3B `.glb` Modeli + Anlık Sculta WASM Üretici:** `sinema_kamerasi`, `yonetmen_klakesi`, `podcast_mikrofon_pro`, `altin_kupa`, `megafon`, `telefon_gimbal`, `fikir_ampulu_standi`, `kum_saati`, `mini_roket`, `altin_para_yigini`, `espresso_makinesi`, `kronometre`, `buyutecli_kitaplar`, `modern_masa_lambasi`
 - **9 GPU Sahne Geçişi:** `cut`, `cut_punch`, `dissolve`, `whip_left`, `whip_right`, `whip_up`, `zoom_in`, `zoom_out`, `flash`
 
@@ -82,15 +83,16 @@ Hikâyede ihtiyaç duyduğun her 3B nesne için **mutlaka önce `resolve-asset` 
 npm run resolve-asset -- "<nesne adı>" --project projects/<proje-slug>
 ```
 Bu komut 3 kademeyi sırayla otomatik yürütür:
-1. **Kademe 1 — Yerel Assets (`FOUND_LOCAL`):** Önce `engine/assets/models/` (Sculta + daha önce indirilmiş Poly Haven önbelleği + proje `custom` klasörü) içinde arar.
-2. **Kademe 2 — Poly Haven CC0 API (`DOWNLOADED_POLYHAVEN`):** Yerelde yoksa ücretsiz, API anahtarsız **Poly Haven CC0 API**'sinde (`https://api.polyhaven.com`) arar, eşleşen fotogerçekçi PBR `.gltf` + `.bin` + dokuları indirip hem `engine/assets/models/polyhaven/` önbelleğine hem de proje klasörüne kopyalar.
+1. **Kademe 1 — Yerel Assets (`FOUND_LOCAL`):** Önce `engine/assets/models/` (50 hazır Poly Haven CC0 `.glb` + 14 Sculta `.glb` + proje `custom` klasörü) içinde arar.
+2. **Kademe 2 — Poly Haven CC0 API (`DOWNLOADED_POLYHAVEN`):** Yerelde yoksa ücretsiz, API anahtarsız **Poly Haven CC0 API**'sinde (`https://api.polyhaven.com`) arar, indirir ve otomatik olarak tek dosyalı **Meshopt + Quantize + WebP `.glb`** biçimine optimize ederek kataloğa ve proje klasörüne ekler.
 3. **Kademe 3 — Sculta WASM Fallback (`FALLBACK_SCULTA`):** Poly Haven'da da uygun model yoksa kendi su geçirmez `.glb` modelini Sculta WASM ile üretirsin:
 ```powershell
 npm run sculta-build -- --code <tarif.sculta> --out projects/<proje-slug>/assets/models/custom/<nesne>.glb
 ```
-> İsteğe bağlı doğrudan Poly Haven araması/indirmesi (model, PBR doku veya HDRI):
+> İsteğe bağlı doğrudan Poly Haven araması/indirmesi veya toplu model optimizasyonu:
 > `npm run polyhaven -- search "<sorgu>" --type models|textures|hdris`
 > `npm run polyhaven -- fetch <assetId> --type models|textures|hdris --res 1k --project projects/<proje-slug>`
+> `npm run optimize-models`
 
 ### 3. Otomatik Gemini Voice Seslendirme ve Altyazı
 Varsayılan seslendirme motoru **Gemini Voice (`gemini-3.8-flash-tts`)**'tur (`.env` dosyasındaki `GEMINI_API_KEY` veya `gemini-api` CLI ile otomatik çalışır):

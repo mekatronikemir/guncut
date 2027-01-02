@@ -79,9 +79,10 @@ function buildCinemaPodcastStudio(monitorCfg) {
     roughness: 0.58,
     clearcoat: 0.22
   });
+  const slatGeo = createBeveledBox(0.068, roomH - 0.1, 0.055, 6e-3, 2);
   for (let i = -14; i <= 14; i++) {
     if (Math.abs(i) < 5) continue;
-    const slat = new THREE.Mesh(createBeveledBox(0.068, roomH - 0.1, 0.055, 6e-3, 2), walnutSlat);
+    const slat = new THREE.Mesh(slatGeo, walnutSlat);
     slat.position.set(i * 0.16, roomH / 2, -roomD / 2 + 0.04);
     slat.castShadow = true;
     slat.receiveShadow = true;

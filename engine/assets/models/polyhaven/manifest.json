@@ -1,5 +1,826 @@
 [
   {
+    "id": "Camera_01",
+    "catalogId": "polyhaven_Camera_01",
+    "name": "Camera 01",
+    "trName": "Retro Fotoğraf Makinesi",
+    "categories": [
+      "props",
+      "electronics"
+    ],
+    "tags": [
+      "vintage",
+      "camera",
+      "antique",
+      "ornate",
+      "photography",
+      "photography",
+      "retro",
+      "lens",
+      "classic",
+      "classic",
+      "analog"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Camera_01/Camera_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Camera_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 307.2,
+      "triangles": 8081,
+      "drawCalls": 4,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.004Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:16.540Z"
+  },
+  {
+    "id": "vintage_video_camera",
+    "catalogId": "polyhaven_vintage_video_camera",
+    "name": "Vintage Video Camera",
+    "trName": "Vintage Video Kamerası",
+    "categories": [
+      "electronics",
+      "appliances"
+    ],
+    "tags": [
+      "old",
+      "vintage",
+      "photography",
+      "film",
+      "cinematic",
+      "video",
+      "camera",
+      "recording",
+      "tape",
+      "world war 2"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/vintage_video_camera/vintage_video_camera.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/vintage_video_camera",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 205.3,
+      "triangles": 7743,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.206Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:16.869Z"
+  },
+  {
+    "id": "Television_01",
+    "catalogId": "polyhaven_Television_01",
+    "name": "Television 01",
+    "trName": "Retro Tüplü Televizyon",
+    "categories": [
+      "props",
+      "electronics",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "vintage",
+      "prop",
+      "furniture",
+      "metal",
+      "wood",
+      "tv",
+      "television",
+      "video",
+      "audio"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Television_01/Television_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Television_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 82.2,
+      "triangles": 1918,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.334Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:16.536Z"
+  },
+  {
+    "id": "boombox",
+    "catalogId": "polyhaven_boombox",
+    "name": "Boombox",
+    "trName": "Retro Boombox Radyo",
+    "categories": [
+      "appliances",
+      "electronics",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "loudspeaker",
+      "radio",
+      "cd player",
+      "stereo",
+      "80's",
+      "sound system",
+      "portable"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/boombox/boombox.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/boombox",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 226.3,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.585Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:16.846Z"
+  },
+  {
+    "id": "cassette_player",
+    "catalogId": "polyhaven_cassette_player",
+    "name": "Cassette Player",
+    "trName": "Kaset Çalar",
+    "categories": [
+      "props",
+      "electronics"
+    ],
+    "tags": [
+      "walkman",
+      "vintage",
+      "device",
+      "audio",
+      "retro",
+      "music",
+      "gadget",
+      "nostalgia",
+      "portable",
+      "cassette tape",
+      "analog",
+      "old school",
+      "classic"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/cassette_player/cassette_player.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/cassette_player",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 162.3,
+      "triangles": 4830,
+      "drawCalls": 3,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.805Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:16.652Z"
+  },
+  {
+    "id": "security_camera_01",
+    "catalogId": "polyhaven_security_camera_01",
+    "name": "Security Camera 01",
+    "trName": "Güvenlik Kamerası",
+    "categories": [
+      "electronics",
+      "appliances",
+      "industrial",
+      "rigged",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "cctv",
+      "surveillance",
+      "monitoring",
+      "police",
+      "security",
+      "camera",
+      "utility",
+      "infrastructure"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/security_camera_01/security_camera_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/security_camera_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 135.2,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:06.938Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:18.516Z"
+  },
+  {
+    "id": "vintage_radio_transceiver",
+    "catalogId": "polyhaven_vintage_radio_transceiver",
+    "name": "Vintage Radio Transceiver",
+    "trName": "Telsiz ve Radyo Alıcısı",
+    "categories": [
+      "appliances",
+      "electronics",
+      "collection: project_lighthouse"
+    ],
+    "tags": [
+      "military",
+      "army",
+      "communications",
+      "frequency dial",
+      "field radio",
+      "radio",
+      "ww2",
+      "telegraph",
+      "handset",
+      "microphone"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/vintage_radio_transceiver/vintage_radio_transceiver.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/vintage_radio_transceiver",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 364.8,
+      "triangles": 9520,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:07.247Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:18.638Z"
+  },
+  {
+    "id": "korean_public_payphone_01",
+    "catalogId": "polyhaven_korean_public_payphone_01",
+    "name": "Korean Public Payphone 01",
+    "trName": "Ankesörlü Sokak Telefonu",
+    "categories": [
+      "props"
+    ],
+    "tags": [
+      "pay",
+      "phone",
+      "public",
+      "korean",
+      "old",
+      "utility",
+      "infrastructure"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/korean_public_payphone_01/korean_public_payphone_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/korean_public_payphone_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 151.6,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:07.578Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:18.678Z"
+  },
+  {
+    "id": "circuit_board",
+    "catalogId": "polyhaven_circuit_board",
+    "name": "Circuit Board",
+    "trName": "Elektronik Devre Kartı",
+    "categories": [
+      "collection: project_lighthouse",
+      "electronics"
+    ],
+    "tags": [
+      "computer",
+      "components",
+      "chip",
+      "motherboard",
+      "pc hardware",
+      "connectors",
+      "wiring",
+      "power supply",
+      "circuit",
+      "power",
+      "electrical"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/circuit_board/circuit_board.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/circuit_board",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 263,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:07.765Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:19.049Z"
+  },
+  {
+    "id": "alarm_clock_01",
+    "catalogId": "polyhaven_alarm_clock_01",
+    "name": "Alarm Clock 01",
+    "trName": "Klasik Çalar Saat",
+    "categories": [
+      "props",
+      "decorative",
+      "rigged"
+    ],
+    "tags": [
+      "clock",
+      "time",
+      "alarm",
+      "bedside",
+      "old",
+      "90s",
+      "watch",
+      "blue",
+      "aqua"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/alarm_clock_01/alarm_clock_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/alarm_clock_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 145.8,
+      "triangles": 7496,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:07.901Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:18.882Z"
+  },
+  {
+    "id": "mantel_clock_01",
+    "catalogId": "polyhaven_mantel_clock_01",
+    "name": "Mantel Clock 01",
+    "trName": "Klasik Masa Saati",
+    "categories": [
+      "decorative",
+      "appliances",
+      "rigged"
+    ],
+    "tags": [
+      "vintage",
+      "antique",
+      "old",
+      "clock",
+      "time",
+      "wooden",
+      "shelf",
+      "mantel",
+      "fireplace",
+      "ornate"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/mantel_clock_01/mantel_clock_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/mantel_clock_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 144.4,
+      "triangles": 7497,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.047Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:19.317Z"
+  },
+  {
+    "id": "vintage_pocket_watch",
+    "catalogId": "polyhaven_vintage_pocket_watch",
+    "name": "Vintage Pocket Watch",
+    "trName": "Antika Cep Saati",
+    "categories": [
+      "props"
+    ],
+    "tags": [
+      "vintage",
+      "watch",
+      "time",
+      "gold",
+      "antique",
+      "pocket watch",
+      "timepiece",
+      "ornate",
+      "watchface",
+      "round",
+      "minute hand",
+      "old-fashioned",
+      "mechanical",
+      "numerals"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/vintage_pocket_watch/vintage_pocket_watch.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/vintage_pocket_watch",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 128,
+      "triangles": 7498,
+      "drawCalls": 3,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.199Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:19.383Z"
+  },
+  {
+    "id": "vintage_grandfather_clock_01",
+    "catalogId": "polyhaven_vintage_grandfather_clock_01",
+    "name": "Vintage Grandfather Clock 01",
+    "trName": "Antika Büyük Salon Saati",
+    "categories": [
+      "decorative",
+      "appliances",
+      "rigged"
+    ],
+    "tags": [
+      "vintage",
+      "antique",
+      "fancy",
+      "time",
+      "clock",
+      "old",
+      "wooden",
+      "ornate"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/vintage_grandfather_clock_01/vintage_grandfather_clock_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 190,
+      "triangles": 7495,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.344Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.006Z"
+  },
+  {
+    "id": "Ukulele_01",
+    "catalogId": "polyhaven_Ukulele_01",
+    "name": "Ukulele 01",
+    "trName": "Akustik Ukulele",
+    "categories": [
+      "props",
+      "instrument"
+    ],
+    "tags": [
+      "instrument",
+      "wood",
+      "prop",
+      "guitar",
+      "ukulele",
+      "music"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Ukulele_01/Ukulele_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Ukulele_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 162,
+      "triangles": 7499,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.484Z"
+    },
+    "downloadedAt": "2027-01-01T19:52:05.225Z"
+  },
+  {
+    "id": "book_encyclopedia_set_01",
+    "catalogId": "polyhaven_book_encyclopedia_set_01",
+    "name": "Book Encyclopedia Set 01",
+    "trName": "Ansiklopedi Kitap Seti",
+    "categories": [
+      "props",
+      "decorative",
+      "books"
+    ],
+    "tags": [
+      "bookshelf",
+      "books",
+      "library",
+      "reading",
+      "encyclopedia",
+      "set"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/book_encyclopedia_set_01/book_encyclopedia_set_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/book_encyclopedia_set_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 155.8,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.737Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.026Z"
+  },
+  {
+    "id": "desk_lamp_arm_01",
+    "catalogId": "polyhaven_desk_lamp_arm_01",
+    "name": "Desk Lamp Arm 01",
+    "trName": "Mafsallı Masa Lambası",
+    "categories": [
+      "lighting",
+      "rigged",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "industrial",
+      "lamp",
+      "mounted",
+      "fixed",
+      "desk",
+      "table",
+      "light",
+      "arm"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/desk_lamp_arm_01/desk_lamp_arm_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/desk_lamp_arm_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 185,
+      "triangles": 7498,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:08.888Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.028Z"
+  },
+  {
+    "id": "CashRegister_01",
+    "catalogId": "polyhaven_CashRegister_01",
+    "name": "Cash Register 01",
+    "trName": "Antika Yazar Kasa",
+    "categories": [
+      "appliances",
+      "props"
+    ],
+    "tags": [
+      "commercial",
+      "store",
+      "vintage",
+      "cash",
+      "transaction",
+      "register",
+      "money",
+      "sales",
+      "convenience store",
+      "cashier",
+      "retail",
+      "business"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/CashRegister_01/CashRegister_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/CashRegister_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 205,
+      "triangles": 7500,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.090Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.485Z"
+  },
+  {
+    "id": "modern_arm_chair_01",
+    "catalogId": "polyhaven_modern_arm_chair_01",
+    "name": "Modern Arm Chair 01",
+    "trName": "Modern Tekli Koltuk",
+    "categories": [
+      "furniture",
+      "seating",
+      "office"
+    ],
+    "tags": [
+      "wood",
+      "leather",
+      "fancy",
+      "modern",
+      "chair",
+      "contemporary",
+      "wooden",
+      "lounge"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/modern_arm_chair_01/modern_arm_chair_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/modern_arm_chair_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 147.4,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.334Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.479Z"
+  },
+  {
+    "id": "sofa_02",
+    "catalogId": "polyhaven_sofa_02",
+    "name": "Sofa 02",
+    "trName": "Modern Kanepe",
+    "categories": [
+      "furniture",
+      "seating"
+    ],
+    "tags": [
+      "wood",
+      "furniture",
+      "chair",
+      "prop",
+      "couch",
+      "leather",
+      "fabric"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/sofa_02/sofa_02.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/sofa_02",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 78.5,
+      "triangles": 2728,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.482Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.754Z"
+  },
+  {
+    "id": "wooden_table_02",
+    "catalogId": "polyhaven_wooden_table_02",
+    "name": "Wooden Table 02",
+    "trName": "Ahşap Masa",
+    "categories": [
+      "furniture",
+      "table"
+    ],
+    "tags": [
+      "wooden",
+      "worn",
+      "village",
+      "rural",
+      "natural",
+      "simple"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/wooden_table_02/wooden_table_02.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/wooden_table_02",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 53.5,
+      "triangles": 196,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.575Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.937Z"
+  },
+  {
+    "id": "round_wooden_table_01",
+    "catalogId": "polyhaven_round_wooden_table_01",
+    "name": "Round Wooden Table 01",
+    "trName": "Yuvarlak Ahşap Sehpa",
+    "categories": [
+      "furniture",
+      "table"
+    ],
+    "tags": [
+      "vintage",
+      "wooden",
+      "wood",
+      "polish",
+      "circle",
+      "dark",
+      "old"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/round_wooden_table_01/round_wooden_table_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/round_wooden_table_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 110.7,
+      "triangles": 7498,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.691Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:20.940Z"
+  },
+  {
+    "id": "metal_office_desk",
+    "catalogId": "polyhaven_metal_office_desk",
+    "name": "Metal Office Desk",
+    "trName": "Metal Ofis Masası",
+    "categories": [
+      "collection: project_lighthouse",
+      "furniture",
+      "table",
+      "office"
+    ],
+    "tags": [
+      "old",
+      "vintage",
+      "metal",
+      "dirty",
+      "scratched",
+      "industrial",
+      "rectangular"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/metal_office_desk/metal_office_desk.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/metal_office_desk",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 110.7,
+      "triangles": 6898,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.842Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:21.044Z"
+  },
+  {
+    "id": "steel_frame_shelves_01",
+    "catalogId": "polyhaven_steel_frame_shelves_01",
+    "name": "Steel Frame Shelves 01",
+    "trName": "Çelik Çerçeveli Raf",
+    "categories": [
+      "furniture",
+      "shelves",
+      "industrial",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "commercial",
+      "modern",
+      "shelf",
+      "bookshelf",
+      "metal",
+      "wood"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/steel_frame_shelves_01/steel_frame_shelves_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/steel_frame_shelves_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 87.6,
+      "triangles": 4348,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:09.967Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:21.004Z"
+  },
+  {
+    "id": "GothicCabinet_01",
+    "catalogId": "polyhaven_GothicCabinet_01",
+    "name": "Gothic Cabinet 01",
+    "trName": "Klasik Ahşap Dolap",
+    "categories": [
+      "furniture",
+      "shelves"
+    ],
+    "tags": [
+      "vintage",
+      "wood",
+      "gothic",
+      "furniture",
+      "table",
+      "shelf",
+      "decorative"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/GothicCabinet_01/GothicCabinet_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/GothicCabinet_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 186.2,
+      "triangles": 7496,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:10.115Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:21.610Z"
+  },
+  {
     "id": "Lantern_01",
     "catalogId": "polyhaven_Lantern_01",
     "name": "Lantern 01",
@@ -22,9 +843,953 @@
       "copper"
     ],
     "resolution": "1k",
-    "assetUrl": "models/polyhaven/Lantern_01/Lantern_01_1k.gltf",
+    "assetUrl": "models/polyhaven/Lantern_01/Lantern_01.glb",
     "license": "CC0",
     "sourceUrl": "https://polyhaven.com/a/Lantern_01",
-    "downloadedAt": "2026-12-27T21:01:04.695Z"
+    "downloadedAt": "2026-12-27T21:01:04.695Z",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 165.3,
+      "triangles": 7750,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:10.278Z"
+    },
+    "trName": "Pirinç Vintage Fener"
+  },
+  {
+    "id": "brass_candleholders",
+    "catalogId": "polyhaven_brass_candleholders",
+    "name": "Brass Candleholders",
+    "trName": "Pirinç Şamdan ve Mum",
+    "categories": [
+      "decorative",
+      "lighting"
+    ],
+    "tags": [
+      "vintage",
+      "antique",
+      "ornate",
+      "fancy",
+      "brass",
+      "pattern",
+      "candleholders",
+      "elegant",
+      "classic",
+      "ornamental"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/brass_candleholders/brass_candleholders.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/brass_candleholders",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 541.6,
+      "triangles": 7608,
+      "drawCalls": 5,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:10.718Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.155Z"
+  },
+  {
+    "id": "street_lamp_01",
+    "catalogId": "polyhaven_street_lamp_01",
+    "name": "Street Lamp 01",
+    "trName": "Klasik Sokak Lambası",
+    "categories": [
+      "lighting",
+      "industrial",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "street",
+      "road",
+      "light",
+      "lamppost",
+      "outdoor",
+      "pole",
+      "sidewalk",
+      "night",
+      " urban",
+      "city"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/street_lamp_01/street_lamp_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/street_lamp_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 115.3,
+      "triangles": 7498,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:10.854Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:21.912Z"
+  },
+  {
+    "id": "modern_ceiling_lamp_01",
+    "catalogId": "polyhaven_modern_ceiling_lamp_01",
+    "name": "Modern Ceiling Lamp 01",
+    "trName": "Modern Tavan Sarkıt Lambası",
+    "categories": [
+      "lighting"
+    ],
+    "tags": [
+      "lighting",
+      "light",
+      "modern",
+      "glass",
+      "round",
+      "hanging",
+      "hanging lamp",
+      "ceiling lamp",
+      "decorative lighting",
+      "modern decor",
+      "interior design"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/modern_ceiling_lamp_01/modern_ceiling_lamp_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 89.2,
+      "triangles": 5602,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:10.968Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.137Z"
+  },
+  {
+    "id": "Drill_01",
+    "catalogId": "polyhaven_Drill_01",
+    "name": "Drill 01",
+    "trName": "Akülü Matkap",
+    "categories": [
+      "props",
+      "tools",
+      "electronics",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "metal",
+      "plastic",
+      "tool",
+      "drill",
+      "prop"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Drill_01/Drill_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Drill_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 95.5,
+      "triangles": 2926,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.101Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.157Z"
+  },
+  {
+    "id": "metal_tool_chest",
+    "catalogId": "polyhaven_metal_tool_chest",
+    "name": "Metal Tool Chest",
+    "trName": "Metal Alet Çantası",
+    "categories": [
+      "props",
+      "tools",
+      "industrial",
+      "containers",
+      "rigged",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "old",
+      "metal",
+      "garage",
+      "workshop",
+      "storage",
+      "shed",
+      "worn",
+      "mechanics toolbox",
+      "rusted",
+      "steel",
+      "red"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/metal_tool_chest/metal_tool_chest.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/metal_tool_chest",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 155.7,
+      "triangles": 7491,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.242Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.635Z"
+  },
+  {
+    "id": "wooden_hammer_01",
+    "catalogId": "polyhaven_wooden_hammer_01",
+    "name": "Wooden Hammer 01",
+    "trName": "Ahşap Tokmak Çekiç",
+    "categories": [
+      "industrial",
+      "tools",
+      "props",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "wooden",
+      "worn",
+      "used",
+      "old",
+      "dirty",
+      "mallet",
+      "nails",
+      "woodwork",
+      "workshop",
+      "metal",
+      "hammer",
+      "hardware",
+      "craftsmanship"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/wooden_hammer_01/wooden_hammer_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/wooden_hammer_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 90.7,
+      "triangles": 3617,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.356Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.632Z"
+  },
+  {
+    "id": "pipe_wrench",
+    "catalogId": "polyhaven_pipe_wrench",
+    "name": "Pipe Wrench",
+    "trName": "Boru Anahtarı",
+    "categories": [
+      "industrial",
+      "tools",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "wrench",
+      "garage",
+      "workshop",
+      "construction",
+      "plumbing",
+      "automotive",
+      "used",
+      "mechanics toolbox",
+      "hardware",
+      "adjustable wrench",
+      "monkey wrench",
+      "spanner"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/pipe_wrench/pipe_wrench.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/pipe_wrench",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 207.5,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.538Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.947Z"
+  },
+  {
+    "id": "Barrel_01",
+    "catalogId": "polyhaven_Barrel_01",
+    "name": "Barrel_01",
+    "trName": "Endüstriyel Varil Fıçı",
+    "categories": [
+      "industrial",
+      "containers"
+    ],
+    "tags": [
+      "barrel",
+      "oil",
+      "explosive",
+      "radioactive",
+      "metal",
+      "red barrel",
+      "oil barrel",
+      "drums",
+      "fuel barrel",
+      "explosive barrel",
+      "industrial"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/Barrel_01/Barrel_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/Barrel_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 116.7,
+      "triangles": 2682,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.656Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.637Z"
+  },
+  {
+    "id": "wooden_crate_01",
+    "catalogId": "polyhaven_wooden_crate_01",
+    "name": "Wooden Crate 01",
+    "trName": "Ahşap Kasa Sandık",
+    "categories": [
+      "containers",
+      "collection: smugglers_cove"
+    ],
+    "tags": [
+      "vintage",
+      "wood",
+      "old",
+      "wooden",
+      "fancy",
+      "colonial",
+      "chest",
+      "box",
+      "prop",
+      "antique",
+      "farmhouse",
+      "crate",
+      "maritime",
+      "commercial",
+      "container"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/wooden_crate_01/wooden_crate_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/wooden_crate_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 142.6,
+      "triangles": 6576,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.783Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:22.775Z"
+  },
+  {
+    "id": "cardboard_box_01",
+    "catalogId": "polyhaven_cardboard_box_01",
+    "name": "Cardboard Box 01",
+    "trName": "Karton Koli",
+    "categories": [
+      "industrial",
+      "containers",
+      "collection: the_shed"
+    ],
+    "tags": [
+      "warehouse",
+      "shed",
+      "storage",
+      "box",
+      "paper",
+      "worn",
+      "old",
+      "broken",
+      "damaged",
+      "garage"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/cardboard_box_01/cardboard_box_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/cardboard_box_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 125.8,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:11.915Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:23.644Z"
+  },
+  {
+    "id": "chess_set",
+    "catalogId": "polyhaven_chess_set",
+    "name": "Chess Set",
+    "trName": "Satranç Takımı",
+    "categories": [
+      "decorative",
+      "props"
+    ],
+    "tags": [
+      "boardgame",
+      "game",
+      "old",
+      "decor",
+      "home",
+      "vintage",
+      "antique",
+      "tabletop",
+      "display piece",
+      "ornamental",
+      "elegant"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/chess_set/chess_set.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/chess_set",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 339.8,
+      "triangles": 7671,
+      "drawCalls": 3,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:12.312Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:23.685Z"
+  },
+  {
+    "id": "marble_bust_01",
+    "catalogId": "polyhaven_marble_bust_01",
+    "name": "Marble Bust 01",
+    "trName": "Mermer Heykel Büst",
+    "categories": [
+      "decorative"
+    ],
+    "tags": [
+      "sculpt",
+      "sculpture",
+      "statue",
+      "art",
+      "sandstone",
+      "bust",
+      "marble",
+      "mansion",
+      "renaissance",
+      "man"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/marble_bust_01/marble_bust_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/marble_bust_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 148.7,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:12.446Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:23.391Z"
+  },
+  {
+    "id": "horse_statue_01",
+    "catalogId": "polyhaven_horse_statue_01",
+    "name": "Horse Statue 01",
+    "trName": "At Heykeli",
+    "categories": [
+      "props",
+      "decorative"
+    ],
+    "tags": [
+      "decorative",
+      "horse",
+      "statue",
+      "figurine",
+      "porcelain",
+      "animal",
+      "sculpture",
+      "white",
+      "fancy"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/horse_statue_01/horse_statue_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/horse_statue_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 140.3,
+      "triangles": 7500,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:12.602Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:23.680Z"
+  },
+  {
+    "id": "treasure_chest",
+    "catalogId": "polyhaven_treasure_chest",
+    "name": "Treasure Chest",
+    "trName": "Hazine Sandığı",
+    "categories": [
+      "props",
+      "containers",
+      "decorative",
+      "collection: smugglers_cove"
+    ],
+    "tags": [
+      "old",
+      "wooden",
+      "chest",
+      "treasure",
+      "pirates",
+      "gold",
+      "crate",
+      "maritime",
+      "colonial",
+      "worn",
+      "antique",
+      "wood",
+      "prop",
+      "container",
+      "metal",
+      "box",
+      "ornate"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/treasure_chest/treasure_chest.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/treasure_chest",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 239.4,
+      "triangles": 7480,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:12.784Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:24.295Z"
+  },
+  {
+    "id": "vintage_suitcase",
+    "catalogId": "polyhaven_vintage_suitcase",
+    "name": "Vintage Suitcase",
+    "trName": "Vintage Deri Bavul",
+    "categories": [
+      "decorative",
+      "props"
+    ],
+    "tags": [
+      "vintage",
+      "old",
+      "hand made",
+      "stickers",
+      "travel",
+      "garbage",
+      "suitcase",
+      "trunk",
+      "rustic",
+      "luggage",
+      "worn",
+      "aged"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/vintage_suitcase/vintage_suitcase.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/vintage_suitcase",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 162,
+      "triangles": 7490,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.012Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:24.303Z"
+  },
+  {
+    "id": "seadogs_compass",
+    "catalogId": "polyhaven_seadogs_compass",
+    "name": "Seadogs Compass",
+    "trName": "Antika Denizci Pusulası",
+    "categories": [
+      "props",
+      "tools",
+      "decorative",
+      "collection: project_lighthouse"
+    ],
+    "tags": [
+      "old",
+      "vintage",
+      "antique",
+      "brass",
+      "nautical",
+      "compass",
+      "maritime",
+      "ship",
+      "navigation",
+      "pirates",
+      "sail"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/seadogs_compass/seadogs_compass.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/seadogs_compass",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 202.2,
+      "triangles": 7496,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.158Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:24.589Z"
+  },
+  {
+    "id": "tea_set_01",
+    "catalogId": "polyhaven_tea_set_01",
+    "name": "Tea Set 01",
+    "trName": "Porselen Çay ve Kahve Takımı",
+    "categories": [
+      "props",
+      "dishes"
+    ],
+    "tags": [
+      "antique",
+      "tea",
+      "cup",
+      "english",
+      "ornate",
+      "vintage",
+      "floral",
+      "decorative",
+      "ceramic",
+      "food",
+      "coffee",
+      "victorian"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/tea_set_01/tea_set_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/tea_set_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 120.7,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.298Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:24.595Z"
+  },
+  {
+    "id": "brass_vase_03",
+    "catalogId": "polyhaven_brass_vase_03",
+    "name": "Brass Vase 03",
+    "trName": "Pirinç Dekoratif Vazo",
+    "categories": [
+      "containers",
+      "props",
+      "decorative",
+      "vases"
+    ],
+    "tags": [
+      "metal",
+      "prop",
+      "brass",
+      "decorative",
+      "ornate",
+      "vase",
+      "gold",
+      "pitcher",
+      "copper",
+      "container",
+      "pattern",
+      "old",
+      "antique",
+      "fancy",
+      "decor"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/brass_vase_03/brass_vase_03.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/brass_vase_03",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 75.4,
+      "triangles": 2616,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.410Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:24.614Z"
+  },
+  {
+    "id": "potted_plant_02",
+    "catalogId": "polyhaven_potted_plant_02",
+    "name": "Potted Plant 02",
+    "trName": "Saksılı Salon Bitkisi",
+    "categories": [
+      "decorative",
+      "plants",
+      "potted plants",
+      "nature"
+    ],
+    "tags": [
+      "potplant",
+      "plant",
+      "pot",
+      "vase",
+      "medium",
+      "leaf",
+      "green",
+      "terracotta"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/potted_plant_02/potted_plant_02.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/potted_plant_02",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 220.9,
+      "triangles": 8236,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.674Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:25.942Z"
+  },
+  {
+    "id": "potted_plant_04",
+    "catalogId": "polyhaven_potted_plant_04",
+    "name": "Potted Plant 04",
+    "trName": "Dekoratif Saksı Bitkisi",
+    "categories": [
+      "decorative",
+      "plants",
+      "potted plants",
+      "succulent",
+      "nature"
+    ],
+    "tags": [
+      "cactus",
+      "aloe",
+      "succulent",
+      "potplant",
+      "small",
+      "pot",
+      "plant",
+      "decor"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/potted_plant_04/potted_plant_04.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/potted_plant_04",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 173.8,
+      "triangles": 7500,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.814Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:25.234Z"
+  },
+  {
+    "id": "fern_02",
+    "catalogId": "polyhaven_fern_02",
+    "name": "Fern 02",
+    "trName": "Eğrelti Otu Bitkisi",
+    "categories": [
+      "plants",
+      "nature",
+      "collection: smugglers_cove",
+      "collection: pine_forest"
+    ],
+    "tags": [
+      "plant",
+      "fern",
+      "foliage",
+      "jungle",
+      "shrub",
+      "bush",
+      "leaf",
+      "leaves",
+      "green",
+      "nature",
+      "forest",
+      "outdoor"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/fern_02/fern_02.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/fern_02",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 106.7,
+      "triangles": 6232,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:13.922Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:25.257Z"
+  },
+  {
+    "id": "tree_small_02",
+    "catalogId": "polyhaven_tree_small_02",
+    "name": "Tree Small 02",
+    "trName": "Küçük Ağaç",
+    "categories": [
+      "nature",
+      "plants",
+      "trees",
+      "collection: verdant_trail"
+    ],
+    "tags": [
+      "tree",
+      "natural",
+      "nature",
+      "plant",
+      "outdoor",
+      "green",
+      "botany",
+      "leaf",
+      "leaves",
+      "forest",
+      "jungle",
+      "foliage",
+      "geometry nodes",
+      "trunk",
+      "bark",
+      "medium",
+      "garden",
+      "branches",
+      "burkea africana",
+      "wild syringa",
+      "small"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/tree_small_02/tree_small_02.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/tree_small_02",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 504.6,
+      "triangles": 8245,
+      "drawCalls": 3,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:14.608Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:37.546Z"
+  },
+  {
+    "id": "boulder_01",
+    "catalogId": "polyhaven_boulder_01",
+    "name": "Boulder 01",
+    "trName": "Doğal Kaya",
+    "categories": [
+      "rocks",
+      "nature",
+      "collection: verdant_trail"
+    ],
+    "tags": [
+      "rocks",
+      "boulder",
+      "lichen",
+      "landscape",
+      "rock",
+      "geology",
+      "formation",
+      "weathered",
+      "rock face",
+      "cliff"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/boulder_01/boulder_01.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/boulder_01",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 270.5,
+      "triangles": 9494,
+      "drawCalls": 1,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:14.896Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:26.071Z"
+  },
+  {
+    "id": "fire_hydrant",
+    "catalogId": "polyhaven_fire_hydrant",
+    "name": "Fire Hydrant",
+    "trName": "Yangın Musluğu",
+    "categories": [
+      "industrial",
+      "structures",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "city",
+      "urban",
+      "street",
+      "road",
+      "emergency",
+      "valve",
+      "extinguisher",
+      "utility",
+      "municipal",
+      "infrastructure"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/fire_hydrant/fire_hydrant.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/fire_hydrant",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 187.5,
+      "triangles": 7400,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:15.160Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:28.955Z"
+  },
+  {
+    "id": "metal_trash_can",
+    "catalogId": "polyhaven_metal_trash_can",
+    "name": "Metal Trash Can",
+    "trName": "Metal Çöp Kutusu",
+    "categories": [
+      "industrial",
+      "containers",
+      "collection: hidden_alley"
+    ],
+    "tags": [
+      "bin",
+      "rubbish",
+      "garbage",
+      "disposal",
+      "litter",
+      "dumpster",
+      "outdoor trash can",
+      " urban",
+      "utility"
+    ],
+    "resolution": "1k",
+    "assetUrl": "models/polyhaven/metal_trash_can/metal_trash_can.glb",
+    "license": "CC0",
+    "sourceUrl": "https://polyhaven.com/a/metal_trash_can",
+    "optimized": {
+      "format": "glb+meshopt+webp",
+      "sizeKb": 294,
+      "triangles": 7499,
+      "drawCalls": 2,
+      "maxTextureSize": 512,
+      "optimizedAt": "2027-01-01T19:52:15.476Z"
+    },
+    "downloadedAt": "2027-01-01T19:50:28.969Z"
   }
 ]

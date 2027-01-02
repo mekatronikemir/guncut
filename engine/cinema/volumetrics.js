@@ -244,11 +244,24 @@ function createRainStreaks(opts = {}) {
   lines.renderOrder = 12;
   return { lines, material: mat, baseOpacity: opacity };
 }
+const _volumetricCache = new WeakMap();
 function updateVolumetricsInGroup(root, t, intensityScale, enabled) {
-  root.traverse((obj) => {
-    if (!obj.userData?.isVolumetric) return;
-    obj.visible = enabled && intensityScale > 0.01;
-    if (!obj.visible) return;
+  const childCount = root.children?.length ?? 0;
+  let cached = _volumetricCache.get(root);
+  if (!cached || cached.childCount !== childCount) {
+    const nodes = [];
+    root.traverse((obj) => {
+      if (obj.userData?.isVolumetric) nodes.push(obj);
+    });
+    cached = { childCount, nodes };
+    _volumetricCache.set(root, cached);
+  }
+  const nodes = cached.nodes;
+  const shouldShow = enabled && intensityScale > 0.01;
+  for (let i = 0; i < nodes.length; i++) {
+    const obj = nodes[i];
+    obj.visible = shouldShow;
+    if (!shouldShow) continue;
     const mat = obj.material;
     if (mat?.uniforms) {
       if (mat.uniforms.uTime) mat.uniforms.uTime.value = t;
@@ -256,7 +269,7 @@ function updateVolumetricsInGroup(root, t, intensityScale, enabled) {
         mat.uniforms.uOpacity.value = obj.userData.baseOpacity * intensityScale;
       }
     }
-  });
+  }
 }
 export {
   createDustMotes,

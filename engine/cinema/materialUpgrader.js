@@ -7,18 +7,22 @@ import {
 } from "./gunduzSculptMaterials.js";
 function upgradeGlbMaterials(root, opts = {}) {
   const { isGunduzSculpt = false, envMapIntensity = 1.15 } = opts;
-  const metalDetail = getPbrTextures("brushed_metal", [2, 2]);
-  const woodDetail = getPbrTextures("walnut_wood", [2, 2]);
+  let metalDetail = null;
+  let woodDetail = null;
+  const getMetalDetail = () => (metalDetail ||= getPbrTextures("brushed_metal", [2, 2]));
+  const getWoodDetail = () => (woodDetail ||= getPbrTextures("walnut_wood", [2, 2]));
   root.traverse((node) => {
     const mesh = node;
     if (!mesh.isMesh) return;
-    mesh.castShadow = true;
     mesh.receiveShadow = true;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    let hasTransparent = false;
     const upgraded = mats.map((orig) => {
       if (!orig || !(orig instanceof THREE.MeshStandardMaterial)) {
+        if (orig?.transparent) hasTransparent = true;
         return orig;
       }
+      if (orig.transparent && orig.opacity < 0.85) hasTransparent = true;
       const name = `${orig.name || ""} ${mesh.name || ""}`.toLowerCase();
       if (isGunduzSculpt) {
         const partMats = getSharedSculptPartMaterials();
@@ -64,6 +68,7 @@ function upgradeGlbMaterials(root, opts = {}) {
         return orig;
       }
       if (name.includes("glass") || name.includes("lens_glass")) {
+        hasTransparent = true;
         const glass = new THREE.MeshPhysicalMaterial({
           color: orig.color.clone(),
           roughness: 0.06,
@@ -83,7 +88,8 @@ function upgradeGlbMaterials(root, opts = {}) {
         orig.roughness = Math.min(Math.max(orig.roughness, 0.14), 0.36);
         orig.envMapIntensity = envMapIntensity * 1.3;
         if (!orig.normalMap && !orig.map) {
-          orig.normalMap = metalDetail.normalMap;
+          const md = getMetalDetail();
+          orig.normalMap = md.normalMap;
           orig.normalScale = new THREE.Vector2(0.18, 0.18);
         }
         return orig;
@@ -92,9 +98,10 @@ function upgradeGlbMaterials(root, opts = {}) {
         orig.roughness = Math.max(orig.roughness, 0.46);
         orig.envMapIntensity = envMapIntensity * 0.9;
         if (!orig.normalMap && !orig.map) {
-          orig.normalMap = woodDetail.normalMap;
+          const wd = getWoodDetail();
+          orig.normalMap = wd.normalMap;
           orig.normalScale = new THREE.Vector2(0.35, 0.35);
-          orig.roughnessMap = woodDetail.roughnessMap;
+          orig.roughnessMap = wd.roughnessMap;
         }
         return orig;
       }
@@ -103,6 +110,8 @@ function upgradeGlbMaterials(root, opts = {}) {
         const phys = new THREE.MeshPhysicalMaterial({
           color: orig.color.clone(),
           map: orig.map,
+          normalMap: orig.normalMap,
+          roughnessMap: orig.roughnessMap,
           roughness: Math.min(orig.roughness, 0.28),
           metalness: orig.metalness,
           clearcoat: 0.65,
@@ -113,6 +122,7 @@ function upgradeGlbMaterials(root, opts = {}) {
       }
       return orig;
     });
+    mesh.castShadow = !hasTransparent;
     mesh.material = Array.isArray(mesh.material) ? upgraded : upgraded[0];
   });
 }

@@ -152,34 +152,40 @@ const QUALITY_TIER_PROFILES = {
     id: "fast",
     label: "H\u0131zl\u0131",
     maxPixelRatio: 1,
-    shadowMapSize: 1024,
+    shadowMapSize: 512,
     enableGtao: false,
-    gtaoSamples: 8,
+    gtaoSamples: 6,
     gtaoScale: 0.5,
+    pdSamples: 4,
     enableSmaa: false,
-    dofTaps: 8
+    dofTaps: 6,
+    bloomScale: 0.25
   },
   balanced: {
     id: "balanced",
     label: "Dengeli",
-    maxPixelRatio: 1.35,
-    shadowMapSize: 2048,
+    maxPixelRatio: 1,
+    shadowMapSize: 1024,
     enableGtao: true,
-    gtaoSamples: 12,
-    gtaoScale: 0.65,
+    gtaoSamples: 8,
+    gtaoScale: 0.5,
+    pdSamples: 6,
     enableSmaa: true,
-    dofTaps: 12
+    dofTaps: 10,
+    bloomScale: 0.5
   },
   ultra: {
     id: "ultra",
     label: "Ultra",
-    maxPixelRatio: 2,
+    maxPixelRatio: 1.5,
     shadowMapSize: 2048,
     enableGtao: true,
-    gtaoSamples: 20,
-    gtaoScale: 1,
+    gtaoSamples: 12,
+    gtaoScale: 0.65,
+    pdSamples: 8,
     enableSmaa: true,
-    dofTaps: 16
+    dofTaps: 12,
+    bloomScale: 0.5
   }
 };
 export {

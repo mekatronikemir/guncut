@@ -11,18 +11,34 @@ import {
   QUALITY_TIER_PROFILES
 } from "./cinemaPresets.js";
 class SafeGTAOPass extends GTAOPass {
+  _hiddenCache = new WeakMap();
+  _getHiddenNodes(scene) {
+    const childCount = scene.children.length;
+    const cached = this._hiddenCache.get(scene);
+    if (cached && cached.childCount === childCount) return cached.nodes;
+    const nodes = [];
+    scene.traverse((obj) => {
+      if (obj.userData?.isVolumetric || obj.userData?.isLightGizmo || obj.name === "rc_skydome" || obj.name === "rb_skydome") {
+        nodes.push(obj);
+      }
+    });
+    this._hiddenCache.set(scene, { childCount, nodes });
+    return nodes;
+  }
   render(renderer, writeBuffer, readBuffer, deltaTime, maskActive) {
+    const nodes = this._getHiddenNodes(this.scene);
     const hidden = [];
-    this.scene.traverse((obj) => {
-      if (obj.visible && (obj.userData?.isVolumetric || obj.userData?.isLightGizmo || obj.name === "rc_skydome" || obj.name === "rb_skydome")) {
+    for (let i = 0; i < nodes.length; i++) {
+      const obj = nodes[i];
+      if (obj.visible) {
         obj.visible = false;
         hidden.push(obj);
       }
-    });
+    }
     try {
       super.render(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
     } finally {
-      for (const o of hidden) o.visible = true;
+      for (let i = 0; i < hidden.length; i++) hidden[i].visible = true;
     }
   }
 }
@@ -389,6 +405,7 @@ class CinemaPostPipeline {
     const profile = QUALITY_TIER_PROFILES[tier] || QUALITY_TIER_PROFILES.balanced;
     this.gtaoPass.enabled = profile.enableGtao;
     this.gtaoPass.updateGtaoMaterial({ samples: profile.gtaoSamples });
+    this.gtaoPass.updatePdMaterial({ samples: profile.pdSamples ?? 6 });
     this.smaaPass.enabled = profile.enableSmaa;
     this.gradePass.uniforms.uDofTaps.value = profile.dofTaps;
     this.setSize(this.width, this.height);
@@ -401,7 +418,7 @@ class CinemaPostPipeline {
     const h = Math.max(16, Math.round(height));
     this.width = w;
     this.height = h;
-    const profile = QUALITY_TIER_PROFILES[this.qualityTier];
+    const profile = QUALITY_TIER_PROFILES[this.qualityTier] || QUALITY_TIER_PROFILES.balanced;
     const pr = typeof forcePixelRatio === "number" ? forcePixelRatio : Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio);
     this.composer.setPixelRatio(pr);
     this.composer.setSize(w, h);
@@ -415,14 +432,17 @@ class CinemaPostPipeline {
     const gtaoW = Math.max(32, Math.round(pw * profile.gtaoScale));
     const gtaoH = Math.max(32, Math.round(ph * profile.gtaoScale));
     this.gtaoPass.setSize(gtaoW, gtaoH);
-    this.bloomPass.setSize(Math.max(32, Math.round(pw * 0.5)), Math.max(32, Math.round(ph * 0.5)));
+    const bloomScale = profile.bloomScale ?? 0.5;
+    this.bloomPass.setSize(Math.max(32, Math.round(pw * bloomScale)), Math.max(32, Math.round(ph * bloomScale)));
     this.gradePass.uniforms.uResolution.value.set(pw, ph);
   }
   applyCinemaSettings(settings, focusDistance, localTime) {
     const preset = CINEMA_LOOK_PRESETS[settings.look] || CINEMA_LOOK_PRESETS.dramatic_film;
     this.renderer.toneMapping = THREE.AgXToneMapping;
     this.renderer.toneMappingExposure = settings.exposure;
-    this.bloomPass.strength = settings.bloomStrength;
+    const bloomStr = Number(settings.bloomStrength || 0);
+    this.bloomPass.enabled = bloomStr > 1e-3;
+    this.bloomPass.strength = bloomStr;
     this.bloomPass.threshold = preset.bloomThreshold;
     this.bloomPass.radius = 0.36;
     const u = this.gradePass.uniforms;
@@ -479,8 +499,9 @@ class CinemaPostPipeline {
   }
   /**
    * Mevcut post-işlenmiş kareyi geçiş buffer'ına (slot 'A' veya 'B') kopyalar.
+   * fastTransition=true iken hızlı whip/zoom geçiş karelerinde çift GTAO darboğazını önler.
    */
-  captureSlotForTransition(slot, width, height) {
+  captureSlotForTransition(slot, width, height, fastTransition = false) {
     const ensureRT = (existing) => {
       if (existing && existing.width === width && existing.height === height) return existing;
       existing?.dispose();
@@ -494,16 +515,24 @@ class CinemaPostPipeline {
     if (slot === "A") this.transTargetA = ensureRT(this.transTargetA);
     else this.transTargetB = ensureRT(this.transTargetB);
     const target = slot === "A" ? this.transTargetA : this.transTargetB;
-    this.renderer.setScissorTest(false);
-    this.composer.render();
-    this.blitMat.uniforms.tDiffuse.value = this.composer.readBuffer.texture;
-    const prevTM = this.renderer.toneMapping;
-    this.renderer.toneMapping = THREE.NoToneMapping;
-    this.renderer.setRenderTarget(target);
-    this.renderer.setViewport(0, 0, width, height);
-    this.renderer.render(this.blitScene, this.blitCamera);
-    this.renderer.setRenderTarget(null);
-    this.renderer.toneMapping = prevTM;
+    const prevGtao = this.gtaoPass.enabled;
+    if (fastTransition && prevGtao) {
+      this.gtaoPass.enabled = false;
+    }
+    try {
+      this.renderer.setScissorTest(false);
+      this.composer.render();
+      this.blitMat.uniforms.tDiffuse.value = this.composer.readBuffer.texture;
+      const prevTM = this.renderer.toneMapping;
+      this.renderer.toneMapping = THREE.NoToneMapping;
+      this.renderer.setRenderTarget(target);
+      this.renderer.setViewport(0, 0, width, height);
+      this.renderer.render(this.blitScene, this.blitCamera);
+      this.renderer.setRenderTarget(null);
+      this.renderer.toneMapping = prevTM;
+    } finally {
+      this.gtaoPass.enabled = prevGtao;
+    }
   }
   /**
    * Slot A ve Slot B'yi belirtilen geçiş modu ve ilerleme (0..1) ile ana canvas'a çizer.

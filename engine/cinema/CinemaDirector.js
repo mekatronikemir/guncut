@@ -2,7 +2,7 @@
 import * as THREE from '../../three.module.js';
 import { RectAreaLightUniformsLib } from '../vendor/three-addons.js';
 import { CinemaPostPipeline } from './CinemaPostPipeline.js';
-import { resolveSceneCinema } from './cinemaPresets.js';
+import { QUALITY_TIER_PROFILES, resolveSceneCinema } from './cinemaPresets.js';
 import {
   getImmediateFallbackEnv,
   loadHdriEnvironment,
@@ -14,6 +14,10 @@ import { CaptionOverlay } from '../captions.js';
 import { DEFAULT_STYLE, getStylePreset } from '../styles.js';
 
 let _rectAreaReady = false;
+const _scratchInvCam = new THREE.Matrix4();
+const _scratchTopLocal = new THREE.Vector3();
+const _scratchHeadLocal = new THREE.Vector3();
+const _scratchCamBack = new THREE.Vector3();
 
 function whipEase(x) {
   if (x <= 0) return 0;
@@ -36,7 +40,7 @@ function isVisibleInHierarchy(obj) {
  * - Tüm 3B shot'ları GünCut CinemaPostPipeline (AgX + HDRI + SafeGTAO + UnrealBloom + Depth Bokeh + Filmic Grade + SMAA) ile işler
  * - Sahne geçişlerini GPU TransitionShader ile (whip_left/right/up, zoom_in/out, dissolve, flash, cut_punch, cut) yapar
  * - `CaptionOverlay` altyazılarını ve opsiyonel Canvas2D katmanlarını destekler
- * - `await director.prepare()` ile Frame 0 öncesi tüm HDRI, PBR doku, GLB ve fontların yüklenmesini garanti eder
+ * - `await director.prepare()` ile Frame 0 öncesi tüm HDRI, PBR doku, GLB, font ve WebGL shader'ların derlenmesini garanti eder
  */
 export class CinemaDirector {
   constructor(opts = {}) {
@@ -54,7 +58,7 @@ export class CinemaDirector {
       height = 1920,
       captions = [],
       captionOptions = {},
-      qualityTier = 'ultra',
+      qualityTier = 'balanced',
       framingGuard = true,
     } = opts;
 
@@ -67,6 +71,10 @@ export class CinemaDirector {
     this.enableFramingGuard = framingGuard !== false;
     this.shots = [];
     this._loadedHdriScenes = new WeakSet();
+    this._sceneRigCache = new WeakMap();
+    this._gizmosHiddenScenes = new WeakSet();
+    this._lastRenderedTime = NaN;
+    this._rafId = null;
 
     this.canvas = document.createElement('canvas');
     this.canvas.id = 'rc-stage';
@@ -98,6 +106,25 @@ export class CinemaDirector {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
+    // Yazılımsal WebGL (SwiftShader / llvmpipe / Basic Render Driver) tespiti:
+    // Ağır GTAO/SMAA geçişlerinin 20-40sn/kare kasma yapmasını önlemek için otomatik 'fast' profile geçer.
+    this.isSoftwareRenderer = false;
+    try {
+      const gl = this.renderer.getContext();
+      const dbg = gl?.getExtension('WEBGL_debug_renderer_info');
+      const rInfo = String(
+        (dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER)) || ''
+      );
+      if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(rInfo)) {
+        this.isSoftwareRenderer = true;
+        if (!opts.allowSoftwareUltra && this.qualityTier !== 'fast') {
+          this.qualityTier = 'fast';
+        }
+      }
+    } catch {
+      // Ignore WebGL info lookup failure
+    }
+
     this._dummyScene = new THREE.Scene();
     this._dummyCam = new THREE.PerspectiveCamera(45, width / height, 0.08, 160);
 
@@ -108,7 +135,7 @@ export class CinemaDirector {
       width,
       height
     );
-    this.pipeline.setQualityTier(qualityTier);
+    this.pipeline.setQualityTier(this.qualityTier);
     this.pipeline.setSize(width, height, 1);
 
     this.captions = new CaptionOverlay(this.root, captions, {
@@ -141,9 +168,43 @@ export class CinemaDirector {
     return this;
   }
 
+  _applyQualityShadowBudget(scene) {
+    const profile = QUALITY_TIER_PROFILES[this.qualityTier] || QUALITY_TIER_PROFILES.balanced;
+    const maxShadow = profile.shadowMapSize || 1024;
+    scene.traverse((obj) => {
+      if (obj.isLight && obj.castShadow && obj.shadow?.mapSize) {
+        if (obj.shadow.mapSize.x > maxShadow || obj.shadow.mapSize.y > maxShadow) {
+          obj.shadow.mapSize.set(maxShadow, maxShadow);
+          if (obj.shadow.map) {
+            obj.shadow.map.dispose();
+            obj.shadow.map = null;
+          }
+        }
+      }
+      if (obj.userData?.isLightGizmo) {
+        obj.visible = false;
+      }
+    });
+    this._gizmosHiddenScenes.add(scene);
+  }
+
+  _getSceneRigs(scene) {
+    const childCount = scene.children.length;
+    const cached = this._sceneRigCache.get(scene);
+    if (cached && cached.childCount === childCount) return cached.rigs;
+    const rigs = [];
+    scene.traverse((obj) => {
+      if (obj.userData?.rcRig && typeof obj.userData.rcRig.getFramingAnchorsWorld === 'function') {
+        rigs.push({ obj, rig: obj.userData.rcRig });
+      }
+    });
+    this._sceneRigCache.set(scene, { childCount, rigs });
+    return rigs;
+  }
+
   /**
    * Frame 0 öncesinde tüm shot'ların HDRI ortam haritalarını, PBR dokularını,
-   * Sculta/GLB modellerini ve gömülü fontları eksiksiz yükler.
+   * Sculta/GLB modellerini, gölge bütçesini, fontları ve WebGL shader'larını eksiksiz hazırlar.
    */
   async prepare() {
     const assetTasks = [];
@@ -173,6 +234,22 @@ export class CinemaDirector {
       waitAllPendingTextures(),
       document.fonts?.ready || Promise.resolve(),
     ]);
+
+    // Kalite profili gölge haritası boyutlarını uygula, sahne önbelleğini kur ve shader'ları ön-derle
+    // (sahne geçişlerinde ilk kare donmasını/takılmasını tamamen ortadan kaldırır!)
+    const compiledScenes = new Set();
+    for (const shot of this.shots) {
+      if (!shot.scene || !shot.camera || compiledScenes.has(shot.scene)) continue;
+      compiledScenes.add(shot.scene);
+      this._applyQualityShadowBudget(shot.scene);
+      this._getSceneRigs(shot.scene);
+      try {
+        this.renderer.compile(shot.scene, shot.camera);
+      } catch {
+        // Fallback if custom material needs active camera matrices first
+      }
+    }
+    this._lastRenderedTime = NaN;
   }
 
   _ensureHybrid2D() {
@@ -203,18 +280,18 @@ export class CinemaDirector {
    */
   guardCharacterFraming(scene, camera, hasTopHud = false) {
     if (!this.enableFramingGuard || !scene || !camera) return null;
-    scene.updateMatrixWorld(true);
-    camera.updateMatrixWorld(true);
+
+    const allRigs = this._getSceneRigs(scene);
+    if (allRigs.length === 0) return null;
 
     const rigs = [];
-    scene.traverse((obj) => {
-      if (obj.userData?.rcRig && typeof obj.userData.rcRig.getFramingAnchorsWorld === 'function') {
-        if (isVisibleInHierarchy(obj)) {
-          rigs.push({ obj, rig: obj.userData.rcRig });
-        }
-      }
-    });
+    for (let i = 0; i < allRigs.length; i++) {
+      if (isVisibleInHierarchy(allRigs[i].obj)) rigs.push(allRigs[i]);
+    }
     if (rigs.length === 0) return null;
+
+    scene.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
 
     const camSaved = {
       pos: camera.position.clone(),
@@ -252,56 +329,63 @@ export class CinemaDirector {
 
     // Katman 2: Aşırı yakın çekim / kafa kesilmesi güvenlik marjı
     const topSafeY = hasTopHud ? 0.72 : 0.90;
-    const invCam = new THREE.Matrix4().copy(camera.matrixWorld).invert();
+    _scratchInvCam.copy(camera.matrixWorld).invert();
     const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
     const tanHalfH = tanHalfFov * camera.aspect;
     let reqScale = 1.0;
     let minDepth = Infinity;
 
-    for (const { rig } of rigs) {
-      const a = rig.getFramingAnchorsWorld();
-      const topLocal = a.topPos.clone().applyMatrix4(invCam);
-      const headLocal = a.headCenterPos.clone().applyMatrix4(invCam);
-      const depth = -headLocal.z;
+    for (let i = 0; i < rigs.length; i++) {
+      const a = rigs[i].rig.getFramingAnchorsWorld();
+      _scratchTopLocal.copy(a.topPos).applyMatrix4(_scratchInvCam);
+      _scratchHeadLocal.copy(a.headCenterPos).applyMatrix4(_scratchInvCam);
+      const depth = -_scratchHeadLocal.z;
       if (depth <= 0.15) continue;
       if (depth < minDepth) minDepth = depth;
 
-      const ndcTop = topLocal.y / (depth * tanHalfFov);
+      const ndcTop = _scratchTopLocal.y / (depth * tanHalfFov);
       if (ndcTop > topSafeY) {
         reqScale = Math.max(reqScale, ndcTop / topSafeY);
       }
-      const ndcSide = (Math.abs(headLocal.x) + a.sideRadius * 0.85) / (depth * tanHalfH);
+      const ndcSide = (Math.abs(_scratchHeadLocal.x) + a.sideRadius * 0.85) / (depth * tanHalfH);
       if (ndcSide > 0.92) {
         reqScale = Math.max(reqScale, ndcSide / 0.92);
       }
     }
 
+    let camMoved = false;
     if (reqScale > 1.01 && Number.isFinite(minDepth)) {
       const pullDist = Math.min(1.6, (Math.pow(reqScale, 0.5) - 1.0) * minDepth);
-      const camBack = new THREE.Vector3(0, 0, 1).applyQuaternion(camera.quaternion);
-      camera.position.addScaledVector(camBack, pullDist);
+      _scratchCamBack.set(0, 0, 1).applyQuaternion(camera.quaternion);
+      camera.position.addScaledVector(_scratchCamBack, pullDist);
       camera.updateMatrixWorld(true);
+      camMoved = true;
     }
 
-    return { camSaved, objRestores };
+    if (!camMoved && objRestores.length === 0) return null;
+    return { camSaved, objRestores, camMoved };
   }
 
   _restoreFraming(shot, saved) {
     if (!saved) return;
-    const { camSaved, objRestores } = saved;
+    const { camSaved, objRestores, camMoved } = saved;
     for (let i = objRestores.length - 1; i >= 0; i--) {
       const r = objRestores[i];
       r.obj.position.copy(r.pos);
       r.obj.quaternion.copy(r.quat);
     }
-    shot.camera.position.copy(camSaved.pos);
-    shot.camera.quaternion.copy(camSaved.quat);
-    if (Math.abs(shot.camera.fov - camSaved.fov) > 0.001) {
-      shot.camera.fov = camSaved.fov;
-      shot.camera.updateProjectionMatrix();
+    if (camMoved) {
+      shot.camera.position.copy(camSaved.pos);
+      shot.camera.quaternion.copy(camSaved.quat);
+      if (Math.abs(shot.camera.fov - camSaved.fov) > 0.001) {
+        shot.camera.fov = camSaved.fov;
+        shot.camera.updateProjectionMatrix();
+      }
+      shot.camera.updateMatrixWorld(true);
     }
-    shot.scene.updateMatrixWorld(true);
-    shot.camera.updateMatrixWorld(true);
+    if (objRestores.length > 0) {
+      shot.scene.updateMatrixWorld(true);
+    }
   }
 
   _prepareShotForPipeline(shot, localT, globalT, hasHud) {
@@ -339,10 +423,9 @@ export class CinemaDirector {
       shot.update(localT, globalT);
     }
 
-    // Işık gizmo'larını gizle (varsa)
-    shot.scene.traverse((o) => {
-      if (o.userData?.isLightGizmo) o.visible = false;
-    });
+    if (!this._gizmosHiddenScenes.has(shot.scene)) {
+      this._applyQualityShadowBudget(shot.scene);
+    }
 
     const saved =
       shot.disableFramingGuard === true
@@ -352,7 +435,7 @@ export class CinemaDirector {
     const cinema = shot.cinema;
     shot.scene.environmentIntensity = cinema.envIntensity;
 
-    // Hacimsel huzme, toz ve yağmuru zamana göre güncelle
+    // Hacimsel huzme, toz ve yağmuru zamana göre güncelle (önbellekli, traverse yok!)
     updateVolumetricsInGroup(
       shot.scene,
       localT,
@@ -376,8 +459,12 @@ export class CinemaDirector {
   /**
    * Verilen t saniyesi için aktif shot'ı (veya iki shot arası GPU geçişini) tam sinema kalitesinde çizer.
    */
-  renderAt(t) {
+  renderAt(t, force = false) {
     const time = Math.max(0, Number(t) || 0);
+    if (!force && Math.abs(time - this._lastRenderedTime) < 1e-6) {
+      return;
+    }
+    this._lastRenderedTime = time;
     this.captions.update(time);
 
     if (this.shots.length === 0) return;
@@ -413,27 +500,59 @@ export class CinemaDirector {
       const prevLocalT = Math.max(0, time - prev.start);
       const prevHudCfg = typeof prev.hud === 'function' ? prev.hud(prevLocalT, time) : prev.hud || null;
 
-      // Slot A (Önceki sahne)
+      // Slot A (Önceki sahne — hızlı geçiş moduyla çift GTAO kasmasını engelle)
       const savedA = this._prepareShotForPipeline(prev, prevLocalT, time, Boolean(prevHudCfg && prevHudCfg.text));
-      this.pipeline.captureSlotForTransition('A', this.width, this.height);
+      this.pipeline.captureSlotForTransition('A', this.width, this.height, true);
       this._restoreFraming(prev, savedA);
 
       // Slot B (Yeni sahne)
       const savedB = this._prepareShotForPipeline(curr, localT, time, hasCurrHud);
-      this.pipeline.captureSlotForTransition('B', this.width, this.height);
+      this.pipeline.captureSlotForTransition('B', this.width, this.height, true);
       this._restoreFraming(curr, savedB);
 
       // GPU Geçiş Birleştirici
       this.pipeline.renderTransitionBlit(curr.fadeMode, smoothAlpha, this.width, this.height);
     } else if (curr.fadeMode === 'cut_punch' && localT < 0.14) {
       const saved = this._prepareShotForPipeline(curr, localT, time, hasCurrHud);
-      this.pipeline.captureSlotForTransition('B', this.width, this.height);
+      this.pipeline.captureSlotForTransition('B', this.width, this.height, false);
       this._restoreFraming(curr, saved);
       this.pipeline.renderTransitionBlit('cut_punch', localT / 0.14, this.width, this.height);
     } else {
       const saved = this._prepareShotForPipeline(curr, localT, time, hasCurrHud);
       this.pipeline.renderToViewportRect(this.width, this.height, null);
       this._restoreFraming(curr, saved);
+    }
+  }
+
+  /**
+   * Canlı tarayıcı önizlemesi için akıcı requestAnimationFrame oynatıcısı (kasma/sıçrama önlemeli).
+   */
+  play(fromTime = 0) {
+    this.stop();
+    const duration = Number(this.root?.getAttribute('data-duration')) ||
+      (this.shots.length ? this.shots[this.shots.length - 1].end : 10);
+    let cursor = Math.max(0, Number(fromTime) || 0);
+    let lastNow = null;
+    const step = (now) => {
+      const dt = lastNow === null ? 0 : Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
+      lastNow = now;
+      cursor += dt;
+      if (cursor >= duration) {
+        this.renderAt(duration);
+        this._rafId = null;
+        return;
+      }
+      this.renderAt(cursor);
+      this._rafId = requestAnimationFrame(step);
+    };
+    this.renderAt(cursor, true);
+    this._rafId = requestAnimationFrame(step);
+  }
+
+  stop() {
+    if (this._rafId !== null) {
+      cancelAnimationFrame(this._rafId);
+      this._rafId = null;
     }
   }
 
@@ -466,18 +585,22 @@ export class CinemaDirector {
       window.__timelines[compositionId] = tl;
     }
 
-    if (document.fonts && document.fonts.ready) {
+    let didInitial = false;
+    const initialRender = () => {
+      if (didInitial) return;
+      didInitial = true;
+      const curT = window.__timelines?.[compositionId]?.time?.() ?? 0;
+      this.renderAt(curT, true);
+    };
+
+    if (document.fonts && document.fonts.ready && document.fonts.status !== 'loaded') {
       document.fonts.ready.then(() => {
         const curT = window.__timelines?.[compositionId]?.time?.() ?? 0;
         this.captions.lastText = null;
-        this.renderAt(curT);
+        this.renderAt(curT, true);
       });
     }
 
-    const initialRender = () => {
-      const curT = window.__timelines?.[compositionId]?.time?.() ?? 0;
-      this.renderAt(curT);
-    };
     if (document.readyState === 'complete') {
       initialRender();
     } else {

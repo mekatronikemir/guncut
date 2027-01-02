@@ -75,9 +75,12 @@ export function buildClockWorkshop() {
   rod(iron,0.422,0.15,cx,cy,-2.29).rotation.x=Math.PI/2;
   rod(ivory,0.39,0.018,cx,cy,-2.2).rotation.x=Math.PI/2;
   ring(gold,0.394,0.024,cx,cy,-2.18);
+  const majorTickGeo = new T.BoxGeometry(0.014, 0.06, 0.009);
+  const minorTickGeo = new T.BoxGeometry(0.005, 0.016, 0.009);
   for(let i=0;i<60;i++){
     const a=i*Math.PI/30;
-    box(iron,i%5?0.005:0.014,i%5?0.016:0.06,0.009,cx+0.34*Math.sin(a),cy+0.34*Math.cos(a),-2.185).rotation.z=-a;
+    const tick = put(new T.Mesh(i%5 ? minorTickGeo : majorTickGeo, iron), cx+0.34*Math.sin(a), cy+0.34*Math.cos(a), -2.185);
+    tick.rotation.z = -a;
   }
   for(const [a,h] of [[-1,0.19],[1.15,0.293]]) {
     box(iron,0.018,h,0.012,cx+h/2*Math.sin(a),cy+h/2*Math.cos(a),-2.17).rotation.z=-a;

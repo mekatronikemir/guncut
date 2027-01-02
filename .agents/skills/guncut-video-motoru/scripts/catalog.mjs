@@ -81,12 +81,19 @@ const catalog = {
   polyhavenModels: polyhavenManifest.map((m) => ({
     catalogId: m.catalogId || `polyhaven_${m.id}`,
     id: m.id,
-    name: m.name,
+    name: m.trName || m.name,
+    originalName: m.name,
     categories: m.categories || [],
     assetUrl: m.assetUrl,
     resolution: m.resolution || '1k',
     license: m.license || 'CC0',
+    optimized: m.optimized || null,
   })),
+  summary: {
+    totalCatalogModels: MODEL_CATALOG.length,
+    scultaCount: scultaManifest.length,
+    polyhavenCount: polyhavenManifest.length,
+  },
 };
 
 console.log(JSON.stringify(catalog, null, 2));

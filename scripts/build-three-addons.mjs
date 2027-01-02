@@ -12,6 +12,7 @@ fs.mkdirSync(outDir, { recursive: true });
 
 const entrySource = `
 export { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+export { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 export { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
 export { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';

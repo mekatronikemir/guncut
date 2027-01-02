@@ -22,7 +22,7 @@ const director = new CinemaDirector({
   width: 1080,
   height: 1920,
   captions: CAPTIONS,
-  qualityTier: 'ultra',
+  qualityTier: 'balanced',
 });
 
 function makeCam(fov = 44) {

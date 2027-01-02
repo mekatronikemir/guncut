@@ -1,4 +1,5 @@
 import { SCULTA_RECIPES } from "./scultaRecipes.js";
+import { OPEN_MODELS_CATALOG } from "./openModelsCatalog.js";
 const ENVIRONMENT_PRESETS = [
   {
     id: "gunduz_studio_clean",
@@ -242,7 +243,23 @@ const SCULTA_CATALOG = SCULTA_RECIPES.map((r) => ({
   defaultParams: { outline: false, recipeId: r.id },
   glbUrl: `models/sculta/${r.id}.glb`
 }));
-const MODEL_CATALOG = [...CORE_CATALOG, ...SCULTA_CATALOG];
+const POLYHAVEN_CATALOG = OPEN_MODELS_CATALOG.map((m) => ({
+  id: m.catalogId || `polyhaven_${m.id}`,
+  name: m.name,
+  kind: "polyhaven",
+  group: "A\xE7\u0131k Kaynakl\u0131 3B Modeller (CC0)",
+  sourceBadge: "Poly Haven CC0",
+  description: `${m.originalName || m.name} (${(m.categories || []).slice(0, 3).join(", ") || "3B nesne"}, CC0 a\xE7\u0131k kaynak, Meshopt+WebP optimize)`,
+  defaultPosition: [0.6, 0, -0.5],
+  defaultScale: [1, 1, 1],
+  defaultParams: { outline: false, license: m.license || "CC0", sourceUrl: m.sourceUrl },
+  glbUrl: m.assetUrl,
+  categories: m.categories || [],
+  tags: m.tags || [],
+  license: m.license || "CC0",
+  optimized: m.optimized || null
+}));
+const MODEL_CATALOG = [...CORE_CATALOG, ...SCULTA_CATALOG, ...POLYHAVEN_CATALOG];
 function findCatalogItem(catalogId) {
   return MODEL_CATALOG.find((item) => item.id === catalogId);
 }

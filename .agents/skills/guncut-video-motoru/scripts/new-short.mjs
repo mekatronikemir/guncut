@@ -48,6 +48,11 @@ function copyDirRecursive(src, dst) {
     if (entry.isDirectory()) {
       copyDirRecursive(srcPath, dstPath);
     } else if (entry.isFile()) {
+      if (fs.existsSync(dstPath)) {
+        const sStat = fs.statSync(srcPath);
+        const dStat = fs.statSync(dstPath);
+        if (sStat.size === dStat.size && dStat.mtimeMs >= sStat.mtimeMs) continue;
+      }
       fs.copyFileSync(srcPath, dstPath);
     }
   }
@@ -197,7 +202,7 @@ const director = new CinemaDirector({
   width: 1080,
   height: 1920,
   captions: CAPTIONS,
-  qualityTier: 'ultra',
+  qualityTier: 'balanced',
 });
 
 const office = createCinemaEnvironment('gunduz_studio_clean', {

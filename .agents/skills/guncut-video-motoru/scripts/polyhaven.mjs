@@ -82,6 +82,32 @@ const TR_TO_EN = {
   direk: ['pole', 'post', 'lamp'],
   cop: ['trash', 'bin', 'dumpster'],
   tabela: ['sign', 'board'],
+  matkap: ['drill'],
+  kaset: ['cassette', 'player'],
+  pusula: ['compass'],
+  satranc: ['chess'],
+  bavul: ['suitcase', 'luggage'],
+  canta: ['chest', 'suitcase', 'bag'],
+  cay: ['tea', 'teapot', 'cup'],
+  yangin: ['fire', 'hydrant', 'alarm'],
+  musluk: ['hydrant', 'faucet'],
+  kanepe: ['sofa', 'couch'],
+  sehpa: ['table', 'coffee'],
+  hazine: ['treasure', 'chest'],
+  tokmak: ['hammer', 'mallet'],
+  boru: ['pipe', 'wrench'],
+  devre: ['circuit', 'board'],
+  kart: ['circuit', 'board'],
+  egrelti: ['fern', 'plant'],
+  samdan: ['candle', 'candleholders', 'candlestick'],
+  telsiz: ['radio', 'transceiver'],
+  ankesorlu: ['payphone', 'phone'],
+  koli: ['cardboard', 'box'],
+  varil: ['barrel', 'drum'],
+  ansiklopedi: ['encyclopedia', 'book'],
+  yazarkasa: ['cash', 'register'],
+  at: ['horse', 'statue'],
+  mermer: ['marble', 'bust'],
 };
 
 function normalizeText(str) {
@@ -286,7 +312,7 @@ function searchLocalModels(query, projectDir = null) {
     if (!fs.existsSync(diskPath)) continue;
     const sc = scoreEntry(tokens, {
       id: m.id,
-      name: m.name,
+      name: `${m.trName || ''} ${m.name || ''}`.trim(),
       categories: m.categories || [],
       tags: m.tags || [],
     });
@@ -296,7 +322,7 @@ function searchLocalModels(query, projectDir = null) {
         source: 'local_polyhaven',
         id: m.id,
         catalogId: `polyhaven_${m.id}`,
-        name: m.name,
+        name: m.trName || m.name,
         assetUrl: m.assetUrl,
         diskPath,
         license: 'CC0',
@@ -370,7 +396,7 @@ function copyDirRecursive(src, dst) {
   }
 }
 
-async function fetchPolyhavenModel(assetId, { res = '1k', projectDir = null } = {}) {
+async function fetchPolyhavenModel(assetId, { res = '1k', projectDir = null, optimize = true, trName = null, maxTriangles = 8000, maxTextureSize = 512 } = {}) {
   const [info, files] = await Promise.all([
     fetchJson(`${POLYHAVEN_API}/info/${encodeURIComponent(assetId)}`),
     fetchJson(`${POLYHAVEN_API}/files/${encodeURIComponent(assetId)}`),
@@ -402,26 +428,74 @@ async function fetchPolyhavenModel(assetId, { res = '1k', projectDir = null } = 
     totalBytes += await downloadFile(fileObj.url, dest);
   }
 
-  const assetUrl = `models/polyhaven/${assetId}/${mainFileName}`;
+  let finalAssetUrl = `models/polyhaven/${assetId}/${mainFileName}`;
+  let finalDiskPath = mainDest;
+  let finalKb = +(totalBytes / 1024).toFixed(1);
+  let filesCount = 1 + Object.keys(includes).length;
+  let optimizedMeta = null;
+
+  if (optimize) {
+    try {
+      const { optimizeGlbFile, syncOpenModelsCatalog } = await import(
+        path.join(repoRoot, 'scripts', 'optimize-models.mjs')
+      );
+      const outGlb = path.join(targetDir, `${assetId}.glb`);
+      const report = await optimizeGlbFile(mainDest, outGlb, {
+        maxTriangles,
+        maxTextureSize,
+        textureQuality: 80,
+      });
+      // Ham çok-dosyalı .gltf/.bin/textures dosyalarını temizle
+      for (const entry of fs.readdirSync(targetDir, { withFileTypes: true })) {
+        if (entry.name === `${assetId}.glb`) continue;
+        fs.rmSync(path.join(targetDir, entry.name), { recursive: true, force: true });
+      }
+      finalAssetUrl = `models/polyhaven/${assetId}/${assetId}.glb`;
+      finalDiskPath = outGlb;
+      finalKb = report.afterKb;
+      filesCount = 1;
+      optimizedMeta = {
+        format: 'glb+meshopt+webp',
+        sizeKb: report.afterKb,
+        beforeKb: report.beforeKb,
+        savedPct: report.savedPct,
+        triangles: report.after.triangles,
+        drawCalls: report.after.primitives,
+        maxTextureSize,
+        optimizedAt: new Date().toISOString(),
+      };
+      // Sync catalog after manifest write below
+      fetchPolyhavenModel._syncCatalog = syncOpenModelsCatalog;
+    } catch (optErr) {
+      // Optimizasyon kütüphaneleri yüklü değilse ham glTF ile devam et
+      console.error(`Uyarı: model optimizasyonu atlandı (${assetId}):`, optErr.message);
+    }
+  }
 
   // Manifesti güncelle
   const manifest = readJsonSafe(POLYHAVEN_MANIFEST, []);
+  const existing = manifest.find((m) => m.id === assetId);
   const record = {
     id: assetId,
     catalogId: `polyhaven_${assetId}`,
     name: info?.name || assetId,
+    ...(trName || existing?.trName ? { trName: trName || existing.trName } : {}),
     categories: info?.categories || [],
     tags: info?.tags || [],
     resolution: chosenRes,
-    assetUrl,
+    assetUrl: finalAssetUrl,
     license: 'CC0',
     sourceUrl: `https://polyhaven.com/a/${assetId}`,
+    ...(optimizedMeta ? { optimized: optimizedMeta } : {}),
     downloadedAt: new Date().toISOString(),
   };
   const idx = manifest.findIndex((m) => m.id === assetId);
   if (idx >= 0) manifest[idx] = record;
   else manifest.push(record);
   await writeFile(POLYHAVEN_MANIFEST, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
+  if (typeof fetchPolyhavenModel._syncCatalog === 'function') {
+    fetchPolyhavenModel._syncCatalog(manifest);
+  }
 
   // Proje belirtildiyse projenin assets klasörüne de kopyala
   if (projectDir) {
@@ -430,9 +504,9 @@ async function fetchPolyhavenModel(assetId, { res = '1k', projectDir = null } = 
 
   return {
     ...record,
-    diskPath: mainDest,
-    totalKb: +(totalBytes / 1024).toFixed(1),
-    filesCount: 1 + Object.keys(includes).length,
+    diskPath: finalDiskPath,
+    totalKb: finalKb,
+    filesCount,
   };
 }
 

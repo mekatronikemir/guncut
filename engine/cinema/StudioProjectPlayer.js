@@ -22,7 +22,7 @@ export async function runStudioProject(project, opts = {}) {
     root = document.getElementById('root'),
     captions = null,
     assetBaseUrl = './assets',
-    qualityTier = 'ultra',
+    qualityTier = 'balanced',
     compositionId = 'main',
   } = opts;
 

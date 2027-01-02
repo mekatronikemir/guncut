@@ -46,11 +46,61 @@ const filter = 'highpass=f=34,' + [
   `linear=true`,
 ].join(':');
 
-console.log(`2/2 Mastering uygulanıyor (-14.0 LUFS)...`);
+function probeVideoStream(filePath) {
+  const res = spawnSync('ffprobe', [
+    '-v', 'error',
+    '-select_streams', 'v:0',
+    '-show_entries', 'stream=codec_name,pix_fmt,r_frame_rate,avg_frame_rate',
+    '-of', 'json',
+    filePath,
+  ], { encoding: 'utf8' });
+  if (res.status !== 0 || !res.stdout) return null;
+  try {
+    const parsed = JSON.parse(res.stdout);
+    return parsed?.streams?.[0] || null;
+  } catch {
+    return null;
+  }
+}
+
+function parseRate(rateStr) {
+  if (!rateStr || !rateStr.includes('/')) return Number(rateStr) || 0;
+  const [n, d] = rateStr.split('/').map(Number);
+  return d ? n / d : 0;
+}
+
+const vStream = probeVideoStream(inPath);
+const rFps = parseRate(vStream?.r_frame_rate);
+const avgFps = parseRate(vStream?.avg_frame_rate);
+const isSmoothH264 =
+  vStream &&
+  vStream.codec_name === 'h264' &&
+  vStream.pix_fmt === 'yuv420p' &&
+  rFps > 0 &&
+  Math.abs(rFps - avgFps) < 0.25;
+
+const videoArgs = isSmoothH264
+  ? ['-c:v', 'copy']
+  : [
+      '-c:v', 'libx264',
+      '-preset', 'medium',
+      '-crf', '18',
+      '-profile:v', 'high',
+      '-level:v', '4.1',
+      '-pix_fmt', 'yuv420p',
+      '-r', '30',
+      '-fps_mode', 'cfr',
+      '-g', '60',
+      '-bf', '2',
+    ];
+
+console.log(
+  `2/2 Mastering uygulanıyor (-14.0 LUFS, video: ${isSmoothH264 ? 'kayıpsız kopya CFR yuv420p' : 'akıcı H.264 30fps CFR yuv420p normalize'})...`
+);
 const pass2 = spawnSync('ffmpeg', [
   '-y', '-v', 'error',
   '-i', inPath,
-  '-c:v', 'copy',
+  ...videoArgs,
   '-af', filter,
   '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2',
   '-movflags', '+faststart',
