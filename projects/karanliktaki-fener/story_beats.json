@@ -1,0 +1,52 @@
+{
+  "slug": "karanliktaki-fener",
+  "title": "Karanlıktaki Fener",
+  "language": "tr",
+  "moods": [
+    { "beat": 0, "mood": "noir" },
+    { "beat": 1, "mood": "noir" },
+    { "beat": 2, "mood": "curious" },
+    { "beat": 3, "mood": "noir" },
+    { "beat": 4, "mood": "curious" },
+    { "beat": 5, "mood": "happy" }
+  ],
+  "beats": [
+    {
+      "id": "s01_hook",
+      "pauseAfter": 0.30,
+      "exaggeration": 0.48,
+      "text": "Gözleri hiç görmeyen bir adam, zifiri karanlık bir gecede elinde yanan bir fenerle sokağa çıktı."
+    },
+    {
+      "id": "s02_rain_walk",
+      "pauseAfter": 0.32,
+      "exaggeration": 0.44,
+      "text": "Yağmur yağıyordu. Sokak lambalarının çoğu sönüktü. Yine de adam, pirinç fenerini sımsıkı tutup tek başına yürümeye devam etti."
+    },
+    {
+      "id": "s03_encounter",
+      "pauseAfter": 0.32,
+      "exaggeration": 0.56,
+      "quoteStartWord": "Gözlerin",
+      "text": "Karşıdan gelen bir yolcu onu durdurup güldü. Gözlerin görmüyor be adam, bu feneri boşuna neden taşıyorsun?"
+    },
+    {
+      "id": "s04_lantern_closeup",
+      "pauseAfter": 0.34,
+      "exaggeration": 0.42,
+      "text": "Adam hiç bozulmadı. Feneri hafifçe kaldırdı ve tarihe geçecek o tek cümleyi söyledi."
+    },
+    {
+      "id": "s05_punchline",
+      "pauseAfter": 0.42,
+      "exaggeration": 0.52,
+      "text": "Bu ışığı kendi önümü görmek için değil; gözleri gördüğü hâlde karanlıkta dikkatsiz yürüyenler bana çarpmasın diye taşıyorum."
+    },
+    {
+      "id": "s06_moral_finale",
+      "pauseAfter": 0.45,
+      "exaggeration": 0.48,
+      "text": "Hayatta da böyledir. Bazen ışığı kendi yolunu bulmak için değil, başkalarının körlüğünden korunmak için yakarsın."
+    }
+  ]
+}

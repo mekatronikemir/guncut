@@ -39,11 +39,13 @@ if (!fs.existsSync(path.join(projectDir, 'index.html'))) {
   process.exit(1);
 }
 
-// Windows ffprobe-static yolunu otomatik ayarla
+// Windows ffprobe-static yolunu yalnızca win32'de otomatik ayarla (Linux/Colab'da yerel ffprobe kullanılır)
 const env = { ...process.env };
-const winFfprobe = path.join(repoRoot, 'node_modules', 'ffprobe-static', 'bin', 'win32', 'x64', 'ffprobe.exe');
-if (!env.HYPERFRAMES_FFPROBE_PATH && fs.existsSync(winFfprobe)) {
-  env.HYPERFRAMES_FFPROBE_PATH = winFfprobe;
+if (!env.HYPERFRAMES_FFPROBE_PATH && process.platform === 'win32') {
+  const winFfprobe = path.join(repoRoot, 'node_modules', 'ffprobe-static', 'bin', 'win32', 'x64', 'ffprobe.exe');
+  if (fs.existsSync(winFfprobe)) {
+    env.HYPERFRAMES_FFPROBE_PATH = winFfprobe;
+  }
 }
 
 const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
@@ -83,7 +85,11 @@ const finalMp4 = path.join(projectDir, 'final.mp4');
 
 if (args.render) {
   const quality = args.quality || 'looks';
-  run(npxCmd, ['hyperframes', 'render', '--quality', quality, '-o', 'out-raw.mp4'], projectDir);
+  const renderArgs = ['hyperframes', 'render', '--quality', quality, '-o', 'out-raw.mp4'];
+  if (args.gpu) renderArgs.push('--gpu');
+  if (args['browser-gpu']) renderArgs.push('--browser-gpu');
+  if (args.workers) renderArgs.push('--workers', String(args.workers));
+  run(npxCmd, renderArgs, projectDir);
 }
 
 if (args.master) {
@@ -102,7 +108,8 @@ if (args.diagnose) {
     process.exit(1);
   }
   const diagScript = path.join(__dirname, 'diagnose.py');
-  run('python', [diagScript, targetMp4], repoRoot);
+  const pyCmd = process.platform === 'win32' ? 'python' : 'python3';
+  run(pyCmd, [diagScript, targetMp4], repoRoot);
 }
 
 console.log('\nTum secili render/dogrulama adimlari basariyla tamamlandi.');
